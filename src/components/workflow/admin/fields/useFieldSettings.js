@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useDispatch } from 'react-redux';
 
 import { workflowRepository } from '@/repositories/workflowRepository';
+import { fetchAllPages } from '@/lib/fetchAllPages';
 import { fetchFields } from '@/store/slices/workflowSlice';
 import {
   applyEdit, changedRows, currentRow, mergeSavedRows, rowProblem, splitFieldErrors,
@@ -99,6 +100,12 @@ export function useFieldSettings(targetTypeKey) {
     }
   }, [changed, dispatch, loaded.rows, problems, targetTypeKey]);
 
+  // Every field matching the search, with unsaved edits applied as on screen.
+  const fetchAll = useCallback(async () => {
+    const all = await fetchAllPages((skip, take) => workflowRepository.getFieldSettings({ targetTypeKey, search, skip, take }));
+    return all.map((r) => currentRow(r, edits));
+  }, [targetTypeKey, search, edits]);
+
   const setQuery = useCallback((text) => setQueryText(text), []);
   // A new size starts at page 1.
   const setPageSize = useCallback((next) => {
@@ -133,6 +140,7 @@ export function useFieldSettings(targetTypeKey) {
     edit,
     discard,
     save,
+    fetchAll,
     reload: () => setToken((n) => n + 1),
   };
 }

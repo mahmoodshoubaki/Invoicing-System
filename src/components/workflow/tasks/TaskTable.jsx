@@ -13,7 +13,9 @@ import EmptyState from '@/components/common/EmptyState';
 import AssigneeList from '@/components/workflow/AssigneeList';
 import ProjectLink from '@/components/workflow/ProjectLink';
 import TargetLinks from '@/components/workflow/TargetLinks';
+import { dateTimeExport } from '@/lib/excelExport';
 import { pageInfo } from '@/lib/pageInfo';
+import { assigneeNames, requestType, taskExportOnlyColumns } from './taskExportColumns';
 import { readableTextOn, withAlpha } from '@/utils/color';
 import { CHROME, STATUS } from '@/theme/vizPalette';
 import { ROUTES } from '@/constants/routes';
@@ -71,13 +73,17 @@ function rowState(task, canAct) {
 function TaskTable({
   tasks, filter = TASK_FILTERS.ALL, total = 0, page = 1, onPageChange, pageSize = TASK_PAGE_SIZE, onPageSizeChange = null, isLoading = false,
   onComplete, onAsk, onOpenForm, completingTaskId, canAct, canReassign, canViewRuns, onReassign,
+  exportName, exportRows,
 }) {
-    const t = useTranslations('tasks.table');
+  const t = useTranslations('tasks.table');
+  const tt = useTranslations('tasks.target');
+  const tx = useTranslations('table.export');
   const format = useLocaleFormat();
   const columns = useMemo(() => [
     {
       key: 'title',
       label: t('columns.task'),
+      exportValue: (_, task) => task.title ?? t('untitled'),
       render: (_, task) => {
         const { settled } = rowState(task, canAct);
         const tone = TASK_STATUS_COLORS[task.statusKey];
@@ -119,9 +125,12 @@ function TaskTable({
         );
       },
     },
+    ...taskExportOnlyColumns({ t, tx, statusKeys: TASK_STATUS_KEYS }),
     {
       key: 'projectCode',
       label: t('columns.request'),
+      exportLabel: tx('requestType'),
+      exportValue: (_, task) => requestType(task, tt),
       render: (code, task) => (
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <TargetLinks targetTypeKey={task.targetTypeKey} targetIds={task.targetIds} projectCode={code} size="xs" />
@@ -133,6 +142,7 @@ function TaskTable({
       key: 'assignees',
       label: t('columns.assignedTo'),
       sortable: false,
+      exportValue: (_, task) => assigneeNames(task),
       render: (_, task) => (
         <AssigneeList users={task.assignedUsers} roles={task.assignedRoles} groups={task.assignedGroups} compact />
       ),
@@ -141,6 +151,7 @@ function TaskTable({
       key: 'createdOn',
       label: t('columns.created'),
       sortable: true,
+      ...dateTimeExport,
       render: (createdOn) => (createdOn ? (
         <span className="whitespace-nowrap text-[11px]" style={{ color: CHROME.textSecondary }}>
           {format.dateTime(createdOn)}
@@ -152,6 +163,7 @@ function TaskTable({
     {
       key: 'dueOn',
       label: t('columns.due'),
+      ...dateTimeExport,
       render: (dueOn, task) => {
         const due = dueLabel(dueOn, task.isOverdue, t, format);
         if (!due) return <span className="text-[11px]" style={{ color: CHROME.textMuted }}>—</span>;
@@ -271,7 +283,7 @@ function TaskTable({
         );
       },
     },
-  ], [canAct, canReassign, canViewRuns, completingTaskId, onAsk, onComplete, onOpenForm, onReassign, t, format]);
+  ], [canAct, canReassign, canViewRuns, completingTaskId, onAsk, onComplete, onOpenForm, onReassign, t, tt, tx, format]);
 
   if (!isLoading && total === 0) {
     const empty = {
@@ -296,6 +308,8 @@ function TaskTable({
       isLoading={isLoading}
       emptyMessage={t('emptyPage')}
       pagination={pageInfo(page, pageSize, total, onPageChange, onPageSizeChange)}
+      exportName={exportName}
+      exportRows={exportRows}
     />
   );
 }

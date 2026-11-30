@@ -33,6 +33,7 @@ function InvoicingPlanTaskField({ field, value, onChange, error = null, disabled
         ready
         disabled={disabled}
         anchorDateLabel={t('anchorExpected')}
+        exportName={field.label || field.name}
       />
       {!rebuilds && (
         <p className="mt-1.5 flex items-start gap-1.5 text-[11px]" style={{ color: CHROME.textMuted }}>

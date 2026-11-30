@@ -1,5 +1,6 @@
 import { createWaitingTask } from '@/models/waitingTask';
 import { INVOICE_STATUS_ID } from '@/constants/statuses';
+import { amountOf } from '@/models/money';
 
 /**
  * @param {{statusId: number|null, collectedAmount?: number|null}} invoice
@@ -48,11 +49,11 @@ export function createInvoiceLine(raw) {
     invoiceId:               raw.invoiceId,
     boqItemId:               raw.boqItemId,
     quantity:                raw.quantity        ?? 0,
-    billedUnitPrice:         raw.billedUnitPrice ?? 0,
+    billedUnitPrice:         amountOf(raw.billedUnitPrice) ?? 0,
     itemTitleArSnapshot:     raw.itemTitleArSnapshot     ?? null,
     itemTitleEnSnapshot:     raw.itemTitleEnSnapshot     ?? null,
     itemDescriptionSnapshot: raw.itemDescriptionSnapshot ?? null,
-    lineTotal:               raw.lineTotal ?? 0,
+    lineTotal:               amountOf(raw.lineTotal) ?? 0,
     trackerCycleNumber:      raw.trackerCycleNumber ?? null,
     trackerCycleStatusId:    raw.trackerCycleStatusId ?? null,
     varianceDays:            raw.varianceDays ?? null,
@@ -66,8 +67,6 @@ export function createInvoiceLine(raw) {
 export function createInvoiceFormData(data) {
   const request = {
     projectCode:            data.projectCode,
-    wip:                   Number(data.wip) || 0,
-    revenue:                Number(data.revenue) || 0,
     lines: (data.lines ?? []).map((line) => ({
       boqItemId:               line.boqItemId,
       quantity:                Number(line.quantity),
@@ -143,7 +142,7 @@ export function createInvoiceAttachment(raw) {
 export function createInvoicePayment(raw) {
   return {
     id:            raw.id,
-    amount:        raw.amount ?? 0,
+    amount:        amountOf(raw.amount) ?? 0,
     collectedDate: raw.collectedDate ?? null,
     createdOn:     raw.createdOn ?? null,
   };
@@ -159,8 +158,6 @@ export function createInvoice(raw) {
     invoiceNumber:           raw.invoiceNumber ?? null,
     projectCode:             raw.projectCode   ?? null,
     vat:                     raw.vat ?? 0,
-    wip:                     raw.wip ?? 0,
-    revenue:                 raw.revenue ?? 0,
     submittedBy:             raw.submittedBy ?? null,
     submittedByName:         raw.submittedByName ?? null,
     statusId:                raw.statusId    ?? null,
@@ -174,8 +171,8 @@ export function createInvoice(raw) {
     receiptIssueDate:        raw.receiptIssueDate ?? null,
     workflowInstanceId:      raw.workflowInstanceId ?? null,
     waitingOn:               (raw.waitingOn ?? []).map(createWaitingTask),
-    totalAmount:             raw.totalAmount ?? 0,
-    collectedAmount:         raw.collectedAmount ?? null,
+    totalAmount:             amountOf(raw.totalAmount) ?? 0,
+    collectedAmount:         amountOf(raw.collectedAmount) ?? null,
     collectedDate:           raw.collectedDate ?? null,
     payments:                (raw.payments ?? []).map(createInvoicePayment),
     lines:                   (raw.lines ?? []).map(createInvoiceLine),

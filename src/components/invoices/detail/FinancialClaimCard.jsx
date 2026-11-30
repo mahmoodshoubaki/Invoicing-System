@@ -38,9 +38,9 @@ function ClaimDetails({ reference, claim }) {
 }
 
 /**
- * @param {{ invoiceId: string }} props
+ * @param {{ invoiceId: string, invoiceNumber?: string|null }} props
  */
-function FinancialClaimCard({ invoiceId }) {
+function FinancialClaimCard({ invoiceId, invoiceNumber }) {
   const t = useTranslations('claims.card');
   const { data, loading, error, reload } = useInvoiceFinancialClaim(invoiceId);
 
@@ -55,7 +55,7 @@ function FinancialClaimCard({ invoiceId }) {
   } else if (!data) {
     return null;
   } else if (!data.isEtimadContract) {
-    return <ManualClaimCard invoiceId={invoiceId} />;
+    return <ManualClaimCard invoiceId={invoiceId} invoiceNumber={invoiceNumber} />;
   } else if (data.financialClaimReference == null) {
     body = <p className="text-sm text-gray-400 text-center py-6">{t('none')}</p>;
   } else {

@@ -1,17 +1,17 @@
 import { collectedSoFar, hasCollection } from '@/models/invoice';
 import { CHROME } from '@/theme/vizPalette';
-import { formatCurrency } from '@/utils/formatters';
+import { formatRiyal } from '@/utils/formatters';
 
 /**
- * @param {{ invoice: Object, currency: string }} props
+ * @param {{ invoice: Object }} props
  */
-export default function CollectedAmountCell({ invoice, currency }) {
+export default function CollectedAmountCell({ invoice }) {
   if (!hasCollection(invoice)) {
     return <span className="text-sm" style={{ color: CHROME.textMuted }}>—</span>;
   }
   return (
     <span className="text-sm tabular-nums" style={{ color: CHROME.textSecondary }}>
-      {formatCurrency(collectedSoFar(invoice), currency)}
+      {formatRiyal(collectedSoFar(invoice))}
     </span>
   );
 }

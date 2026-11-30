@@ -16,6 +16,7 @@ import TaskTable, {
 import TaskAnswerDialog from '@/components/workflow/tasks/TaskAnswerDialog';
 import TaskFormDialog from '@/components/workflow/taskForm/TaskFormDialog';
 import ReassignDialog from '@/components/workflow/tasks/ReassignDialog';
+import { useMyTasksExport } from '@/components/workflow/tasks/useMyTasksExport';
 import { usePermission } from '@/hooks/usePermission';
 import { useToast } from '@/hooks/useToast';
 import { reasonToSend } from '@/lib/taskReasons';
@@ -83,6 +84,9 @@ export default function MyTasksPage() {
   const canViewRuns = allow(can, WORKFLOW_INSTANCE_PERMISSIONS.VIEW);
 
   const statusKey = TASK_FILTER_STATUS[filter];
+  const exportTasks = useMyTasksExport(statusKey);
+  const filterTab = FILTER_TABS.find((tab) => tab.key === filter);
+  const exportName = filter === TASK_FILTERS.ALL || !filterTab ? t('title') : `${t('title')} - ${t(filterTab.labelKey)}`;
   const load = useCallback(() => {
     dispatch(fetchMyTasks({ statusKey, skip: (page - 1) * pageSize, take: pageSize }));
   }, [dispatch, statusKey, page, pageSize]);
@@ -231,6 +235,8 @@ export default function MyTasksPage() {
                   canReassign={canReassign}
                   canViewRuns={canViewRuns}
                   onReassign={setHandingOn}
+                  exportName={exportName}
+                  exportRows={exportTasks}
                 />
               )}
             </div>

@@ -21,7 +21,10 @@ import BOQItemHistoryModal from '@/components/boq/BOQItemHistoryModal';
 import BoqFilesPanel from '@/components/boq/BoqFilesPanel';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { CHROME, SERIES_ROLE, STATUS } from '@/theme/vizPalette';
-import { formatCurrency } from '@/utils/formatters';
+import { formatCurrencyAs } from '@/utils/formatters';
+import { dateExport, moneyAsExport } from '@/lib/excelExport';
+import { INVOICING_CURRENCY } from '@/constants/currencies';
+import { itemName } from '@/lib/itemName';
 import { useLocaleFormat } from '@/hooks/useLocaleFormat';
 import { useLookupLabel } from '@/hooks/useLookupLabel';
 import { waitingOnText } from '@/lib/waitingOn';
@@ -48,6 +51,7 @@ export default function ProjectBOQPage() {
   const th = useTranslations('projects');
   const tp = useTranslations('workflowProgress');
   const tf = useTranslations('files');
+  const tx = useTranslations('table.export');
   const locale = useLocale();
   const format = useLocaleFormat();
   const frequencyLabel = useLookupLabel('billingFrequency');
@@ -64,7 +68,7 @@ export default function ProjectBOQPage() {
   const currentBOQ = useSelector(selectCurrentBOQ);
   const boqItems = useSelector(selectBOQItems);
   const boqLoading = useSelector(selectBOQLoading);
-  const currency = useSelector((s) => s.ui.currency);
+  const currency = INVOICING_CURRENCY;
   const billingFrequenciesMap = useSelector(selectBillingFrequenciesMap);
   const boqStatusesMap = useSelector(selectBoqItemStatusesMap);
   const boqStatusColorsMap = useSelector(selectBoqItemStatusColorsMap);
@@ -80,7 +84,7 @@ export default function ProjectBOQPage() {
   const canUpdate = can('Boqs', 'Update');
   const canEditItem = can('System', 'Administrator');
   const canDelete = can('Boqs', 'Delete');
-  const money = (v) => formatCurrency(v, currency);
+  const money = (v) => formatCurrencyAs(v, currency);
 
   useEffect(() => {
     dispatch(fetchMainProjectDetails(projectCode));
@@ -174,7 +178,7 @@ export default function ProjectBOQPage() {
           onChange={() => toggleSelect(row.id)}
           onClick={(e) => e.stopPropagation()}
           className="accent-[#f8485e]"
-          aria-label={t('selectOne', { name: row.englishName })}
+          aria-label={t('selectOne', { name: itemName(row.englishName, row.arabicName) })}
         />
       ),
     },
@@ -189,9 +193,9 @@ export default function ProjectBOQPage() {
             className="text-sm font-semibold leading-tight underline-offset-2 hover:underline"
             style={{ color: CHROME.textPrimary }}
           >
-            {val}
+            <span dir="auto">{itemName(val, row.arabicName)}</span>
           </Link>
-          {row.arabicName && (
+          {val && row.arabicName && (
             <p className="mt-0.5 truncate text-xs" dir="rtl" style={{ color: CHROME.textMuted }}>{row.arabicName}</p>
           )}
           {row.notes && (
@@ -200,17 +204,21 @@ export default function ProjectBOQPage() {
         </div>
       ),
     },
+    { key: 'arabicName', label: tx('arabicName'), exportOnly: true },
+    { key: 'notes', label: tx('notes'), exportOnly: true },
     { key: 'quantity', label: t('columns.qty'), align: 'center' },
     {
       key: 'unitCost',
       label: t('columns.unitCost'),
       align: 'right',
+      ...moneyAsExport(t('columns.unitCost'), currency),
       render: (val) => <span className="text-sm tabular-nums">{money(val)}</span>,
     },
     {
       key: 'totalCost',
       label: t('columns.totalCost'),
       align: 'right',
+      ...moneyAsExport(t('columns.totalCost'), currency),
       render: (val) => (
         <span className="text-sm font-semibold tabular-nums" style={{ color: CHROME.textPrimary }}>{money(val)}</span>
       ),
@@ -219,6 +227,7 @@ export default function ProjectBOQPage() {
       key: 'statusId',
       label: t('columns.status'),
       sortable: false,
+      exportValue: (val) => boqStatusesMap[val] ?? String(val),
       render: (val, row) => {
         const waiting = waitingOnText(row.waitingOn, tp, locale);
         return (
@@ -234,8 +243,15 @@ export default function ProjectBOQPage() {
       },
     },
     {
+      key: 'waitingOn',
+      label: tx('waitingOn'),
+      exportOnly: true,
+      exportValue: (val) => waitingOnText(val, tp, locale) || null,
+    },
+    {
       key: 'expectedInvoicingDate',
       label: t('columns.expectedDate'),
+      ...dateExport,
       render: (val) => (
         <span className="text-sm" style={{ color: CHROME.textSecondary }}>{format.date(val) || '—'}</span>
       ),
@@ -243,6 +259,7 @@ export default function ProjectBOQPage() {
     {
       key: 'billingFrequencyId',
       label: t('columns.billing'),
+      exportValue: (val) => frequencyLabel(billingFrequenciesMap[val]),
       render: (val) => (
         <span className="text-sm" style={{ color: CHROME.textSecondary }}>{frequencyLabel(billingFrequenciesMap[val]) ?? '—'}</span>
       ),
@@ -275,7 +292,7 @@ export default function ProjectBOQPage() {
       ),
     },
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  ], [selected, boqItems.length, currency, boqStatusesMap, boqStatusColorsMap, billingFrequenciesMap, canEditItem, canDelete, encoded, t, tp, locale, format, frequencyLabel]);
+  ], [selected, boqItems.length, currency, boqStatusesMap, boqStatusColorsMap, billingFrequenciesMap, canEditItem, canDelete, encoded, t, tp, tx, locale, format, frequencyLabel]);
 
   if (projectLoading || boqLoading) {
     return (
@@ -388,6 +405,7 @@ export default function ProjectBOQPage() {
           isLoading={boqLoading}
           emptyMessage={t('pageEmpty')}
           sortable
+          exportName={t('exportName', { code: projectCode })}
         />
 
         {currentBOQ?.id && (

@@ -16,7 +16,8 @@
     "copyReference": "Copy the reference",
     "seeWhatHappened": "See what happened",
     "total": "Total",
-    "amountsInUsd": "Amounts are entered in US dollars (USD)."
+    "amountsInUsd": "Amounts are entered in US dollars (USD).",
+    "amountsInSar": "Amounts are entered in Saudi riyals (SAR)."
   },
   "files": {
     "empty": "No files.",
@@ -51,7 +52,29 @@
     "showing": "Showing {from}–{to} of {total} records",
     "rowsPerPage": "Rows per page",
     "previousPage": "Previous page",
-    "nextPage": "Next page"
+    "nextPage": "Next page",
+    "exportExcel": "Export to Excel",
+    "exporting": "Exporting…",
+    "exportFailed": "Couldn't export the table",
+    "export": {
+      "arabicName": "Arabic name",
+      "projectCode": "Project code",
+      "projectName": "Project name",
+      "contractNumber": "Contract number",
+      "epmName": "EPM name",
+      "focusName": "Focus name",
+      "status": "Status",
+      "workflow": "Workflow",
+      "stage": "Stage",
+      "requestType": "Request type",
+      "notes": "Notes",
+      "deleted": "Deleted",
+      "yes": "Yes",
+      "recordType": "Record type",
+      "addedOn": "Added on",
+      "updatedOn": "Updated on",
+      "waitingOn": "Waiting on"
+    }
   },
   "datePicker": {
     "placeholder": "DD/MM/YYYY",
@@ -187,7 +210,7 @@
     "notAvailable": "Not available yet — the backend has no endpoint for this yet.",
     "tiles": {
       "collectedIn": "Collected in {year}",
-      "collectedNote": "Part payments included · since 1 January",
+      "collectedNote": "Since 1 January",
       "noInvoiceAccess": "No access to invoices",
       "delayedCycles": "Delayed BOQ cycles",
       "behindPlan": "Behind plan",
@@ -223,6 +246,7 @@
       "loading": "Loading the months…",
       "forbidden": "You don't have access to project figures.",
       "note": "Each month’s revenue includes the full licenses, logistics, subcontractors and training totals.",
+    "inSar": "Amounts are in Saudi riyals; revenue is converted from US dollars at {rate} riyals per dollar.",
       "revenue": "Revenue",
       "invoiced": "Invoiced",
       "collected": "Collected",
@@ -474,6 +498,7 @@
     "eyebrow": "Bill of Quantities",
     "breadcrumb": "BOQ",
     "breadcrumbItem": "Item",
+    "exportName": "BOQ {code}",
     "projectCode": "Project code <code>{value}</code>",
     "fraction": "{done} / {total}",
     "stats": {
@@ -1164,7 +1189,8 @@
       "amount": "Amount",
       "collectedDate": "Collected Date",
       "recordedOn": "Recorded On",
-      "title": "Payments ({count})"
+      "title": "Payments ({count})",
+      "exportName": "Payments {number}"
     },
     "picker": {
       "title": "BOQ Items",

@@ -26,9 +26,10 @@ import { claimReferenceText } from '@/lib/claimReference';
 import { invoiceChanges, invoiceFormProblems, toDateInput } from '@/lib/invoiceUpdate';
 import AttachmentUploader from '@/components/invoices/AttachmentUploader';
 import InvoiceHistoryModal from '@/components/invoices/InvoiceHistoryModal';
-import { formatCurrency, formatPercentage, formatFileSize } from '@/utils/formatters';
+import { formatRiyal, formatPercentage, formatFileSize } from '@/utils/formatters';
 import { baselineDateOrPending, invoiceNumberOrPending } from '@/utils/invoiceDisplay';
 import { iconForFileName } from '@/utils/attachmentIcon';
+import { itemName } from '@/lib/itemName';
 import { saveBlob } from '@/utils/saveBlob';
 import { fetchInvoiceById, selectSelectedInvoice, selectInvoicesLoading, updateInvoice } from '@/store/slices/invoicesSlice';
 import { selectInvoiceStatusesMap, selectInvoiceStatusColorsMap } from '@/store/slices/lookupsSlice';
@@ -57,7 +58,6 @@ export default function EditInvoicePage() {
   const dispatch = useDispatch();
   const toast = useToast();
 
-  const currency = useSelector((s) => s.ui.currency);
   const project = useSelector(selectMainProjectDetails);
   const invoice = useSelector(selectSelectedInvoice);
   const isLoading = useSelector(selectInvoicesLoading);
@@ -168,7 +168,6 @@ export default function EditInvoicePage() {
         open={historyOpen}
         onClose={() => setHistoryOpen(false)}
         invoiceId={invoice.id}
-        currency={currency}
       />
 
       <SubPageHeader
@@ -211,9 +210,7 @@ export default function EditInvoicePage() {
         >
           <div className="grid grid-cols-2 gap-4">
             <InfoItem icon={FileText} label={t('invoiceNumber')} value={invoiceNumberOrPending(invoice, t('pendingNumber'))} valueClass="font-mono font-semibold" />
-            <InfoItem icon={DollarSign} label={t('totalAmount')} value={formatCurrency(invoice.totalAmount, currency)} valueClass="font-semibold text-primary" />
-            <InfoItem icon={DollarSign} label={t('revenue')} value={formatCurrency(invoice.revenue, currency)} />
-            <InfoItem icon={DollarSign} label={t('wip')} value={formatCurrency(invoice.wip, currency)} />
+            <InfoItem icon={DollarSign} label={t('totalAmount')} value={formatRiyal(invoice.totalAmount)} valueClass="font-semibold text-primary" />
             <InfoItem icon={Percent} label={t('vatRate')} value={formatPercentage(invoice.vat)} />
             <InfoItem icon={User} label={t('submittedBy')} value={invoice.submittedByName} />
             <InfoItem icon={Calendar} label={t('submissionDate')} value={format.dateTime(invoice.submissionDate)} />
@@ -234,7 +231,7 @@ export default function EditInvoicePage() {
             <div className="flex flex-col gap-3">
               {invoice.lines.map((line) => (
                 <div key={line.id} className="p-3 bg-gray-50 rounded-lg">
-                  <p className="text-sm font-semibold text-gray-800">{line.itemTitleEnSnapshot}</p>
+                  <p className="text-sm font-semibold text-gray-800" dir="auto">{itemName(line.itemTitleEnSnapshot, line.itemTitleArSnapshot)}</p>
                   <div className="mt-2 pt-2 border-t border-gray-200 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                     <div>
                       <p className="text-gray-400">{t('quantity')}</p>
@@ -242,11 +239,11 @@ export default function EditInvoicePage() {
                     </div>
                     <div>
                       <p className="text-gray-400">{t('billedUnitPrice')}</p>
-                      <p className="font-semibold text-gray-700">{formatCurrency(line.billedUnitPrice, currency)}</p>
+                      <p className="font-semibold text-gray-700">{formatRiyal(line.billedUnitPrice)}</p>
                     </div>
                     <div>
                       <p className="text-gray-400">{t('lineTotal')}</p>
-                      <p className="font-semibold text-primary">{formatCurrency(line.billedUnitPrice * line.quantity, currency)}</p>
+                      <p className="font-semibold text-primary">{formatRiyal(line.billedUnitPrice * line.quantity)}</p>
                     </div>
                     <div>
                       <p className="text-gray-400">{t('submissionVariance')}</p>

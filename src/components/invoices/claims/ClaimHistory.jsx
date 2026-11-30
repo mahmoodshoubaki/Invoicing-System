@@ -28,7 +28,7 @@ function ClaimHistory({ reference }) {
     return <div className="flex justify-center py-6"><LoadingSpinner size="sm" /></div>;
   }
 
-  return <ClaimHistoryTable history={history} />;
+  return <ClaimHistoryTable history={history} reference={reference} />;
 }
 
 export default memo(ClaimHistory);

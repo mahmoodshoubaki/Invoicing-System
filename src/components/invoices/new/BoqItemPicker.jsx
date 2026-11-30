@@ -3,13 +3,13 @@ import { useTranslations } from 'next-intl';
 
 import FormSection from '@/components/common/FormSection';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
-import { formatCurrency } from '@/utils/formatters';
+import { formatRiyal } from '@/utils/formatters';
 import BoqItemRow from './BoqItemRow';
 
 /**
- * @param {{ boqItems: Array, loading: boolean, currency: string, invoice: ReturnType<import('./useNewInvoiceForm').useNewInvoiceForm>, }} props
+ * @param {{ boqItems: Array, loading: boolean, invoice: ReturnType<import('./useNewInvoiceForm').useNewInvoiceForm>, }} props
  */
-export default function BoqItemPicker({ boqItems, loading, currency, invoice }) {
+export default function BoqItemPicker({ boqItems, loading, invoice }) {
   const t = useTranslations('invoices.picker');
   const { form, errors, selectedIds, grandTotal } = invoice;
 
@@ -41,7 +41,6 @@ export default function BoqItemPicker({ boqItems, loading, currency, invoice }) 
                 boq={boq}
                 line={form.boqLineItems[boq.id]}
                 qtyError={errors[`qty_${boq.id}`]}
-                currency={currency}
                 onToggle={invoice.toggleBOQItem}
                 onQuantity={invoice.setLineQty}
               />
@@ -58,7 +57,7 @@ export default function BoqItemPicker({ boqItems, loading, currency, invoice }) 
                 {t('selected', { count: selectedIds.length })}
               </span>
               <span className="text-sm font-bold tabular-nums text-[#d9304a]">
-                {t.rich('grandTotal', { value: formatCurrency(grandTotal, currency), amount: (chunks) => <span dir="ltr">{chunks}</span> })}
+                {t.rich('grandTotal', { value: formatRiyal(grandTotal), amount: (chunks) => <span dir="ltr">{chunks}</span> })}
               </span>
             </div>
           )}

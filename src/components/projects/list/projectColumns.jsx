@@ -1,11 +1,13 @@
 import { StatusBadge } from '@/components/common/Badge';
+import { textExport } from '@/lib/excelExport';
 import { CHROME } from '@/theme/vizPalette';
 
 /**
  * @param {(key: string, values?: Object) => string} t translator for the `projects` namespace
  * @param {(status: string) => string} statusLabel
+ * @param {(key: string) => string} tx translator for the `table.export` namespace
  */
-export function projectColumns(t, statusLabel) {
+export function projectColumns(t, statusLabel, tx) {
   return [
     {
       key: 'contractName',
@@ -29,12 +31,17 @@ export function projectColumns(t, statusLabel) {
         </div>
       ),
     },
+    { key: 'projectCode', label: tx('projectCode'), exportOnly: true },
+    { key: 'contractNumber', label: tx('contractNumber'), exportOnly: true, ...textExport },
+    { key: 'projectName', label: tx('epmName'), exportOnly: true },
+    { key: 'projectNameFocus', label: tx('focusName'), exportOnly: true },
     { key: 'clientName', label: t('list.columns.client') },
-    { key: 'poNumber', label: t('list.columns.poNumber'), render: (val) => (val ? <span dir="ltr">{val}</span> : '—') },
+    { key: 'poNumber', label: t('list.columns.poNumber'), ...textExport, render: (val) => (val ? <span dir="ltr">{val}</span> : '—') },
     { key: 'invoicingPlatform', label: t('list.columns.invoicingPlatform') },
     {
       key: 'status',
       label: t('list.columns.status'),
+      exportValue: (val) => statusLabel(val),
       render: (val) => <StatusBadge status={val} label={statusLabel(val)} />,
     },
   ];

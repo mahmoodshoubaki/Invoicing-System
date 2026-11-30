@@ -1,3 +1,5 @@
+import { INVOICING_CURRENCY } from '@/constants/currencies';
+import { convertFromBase } from '@/utils/formatters';
 import { CR_DETAILS_MAX } from '@/constants/changeRequests';
 import { filesAfterSave, isStillAdding } from '@/lib/taskFileValue';
 import { cycleChangesOf, itemChanges, itemTotal } from './itemDraft';
@@ -13,7 +15,6 @@ const outside = (date, { start, end }) => (start && date < start) || (end && dat
 function itemProblems(draft, window, windowChanged, t) {
   const v = draft.values;
   const problems = {};
-  if (!v.englishName.trim()) problems.englishName = t('englishRequired');
   if (!v.arabicName.trim()) problems.arabicName = t('arabicRequired');
   if (!isNumber(v.quantity) || Number(v.quantity) < 0) problems.quantity = t('quantityZeroOrMore');
   if (!isNumber(v.unitCost) || Number(v.unitCost) <= 0) problems.unitCost = t('unitCostAboveZero');
@@ -150,5 +151,7 @@ export function boqTotals(draft, { subProjects, allItems }) {
     const d = edited.get(String(item.id));
     return sum + (d ? itemTotal(d.values) : Number(item.totalCost) || 0);
   }, 0) + (draft.newItems ?? []).reduce((sum, d) => sum + newItemTotal(d.values), 0);
-  return { itemsTotal, projectValue: projectValueTotal(proposedSubProjects(subProjects, draft.projectEdits)) };
+  const projectValueUsd = projectValueTotal(proposedSubProjects(subProjects, draft.projectEdits));
+  // Items are in SAR and the project value in USD, so the comparison is made in SAR.
+  return { itemsTotal, projectValueUsd, projectValue: convertFromBase(projectValueUsd, INVOICING_CURRENCY) };
 }

@@ -1,4 +1,5 @@
 import { createWaitingTask } from '@/models/waitingTask';
+import { amountOf } from '@/models/money';
 
 const list = (value) => (Array.isArray(value) ? value : []);
 
@@ -68,7 +69,7 @@ export function mapChangeRequestNewItem(raw) {
     englishName: raw?.englishName ?? '',
     arabicName: raw?.arabicName ?? '',
     quantity: raw?.quantity ?? null,
-    unitCost: raw?.unitCost ?? null,
+    unitCost: amountOf(raw?.unitCost) ?? null,
     baselineInvoicingDate: raw?.baselineInvoicingDate ?? null,
     billingFrequencyId: raw?.billingFrequencyId ?? null,
     notes: raw?.notes ?? null,
@@ -134,8 +135,8 @@ function mapChangeRequestContent(raw) {
       targetName: c.targetName ?? '',
       fieldName: c.fieldName,
       fieldLabel: c.fieldLabel ?? c.fieldName,
-      oldValue: c.oldValue ?? null,
-      newValue: c.newValue ?? null,
+      oldValue: amountOf(c.oldValue) ?? null,
+      newValue: amountOf(c.newValue) ?? null,
     })),
     cycleChanges: list(raw.cycleChanges).map((c) => ({
       boqItemId: c.boqItemId,

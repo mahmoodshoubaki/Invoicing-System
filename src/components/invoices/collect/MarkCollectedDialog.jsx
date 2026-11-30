@@ -1,6 +1,5 @@
 'use client';
 
-import { useSelector } from 'react-redux';
 import { CheckCircle2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useLocaleFormat } from '@/hooks/useLocaleFormat';
@@ -13,7 +12,7 @@ import { isPartiallyCollected } from '@/lib/markCollectedForm';
 import { collectedSoFar } from '@/models/invoice';
 import { useToast } from '@/hooks/useToast';
 import { CHROME, STATUS } from '@/theme/vizPalette';
-import { formatCurrency } from '@/utils/formatters';
+import { formatRiyal } from '@/utils/formatters';
 import { useInvoiceToCollect } from './useInvoiceToCollect';
 import { useMarkCollectedForm } from './useMarkCollectedForm';
 
@@ -40,8 +39,7 @@ export default function MarkCollectedDialog({ invoice: row, onClose, onCollected
     onCollected();
   });
 
-  const currency = useSelector((s) => s.ui.currency);
-  const money = (value) => formatCurrency(value, currency);
+  const money = (value) => formatRiyal(value);
   const ready = invoice != null && isPartiallyCollected(invoice);
   const close = () => {
     if (!form.saving) onClose();
@@ -72,7 +70,7 @@ export default function MarkCollectedDialog({ invoice: row, onClose, onCollected
           required
           value={form.values.collectedAmount}
           onChange={(e) => form.change('collectedAmount', e.target.value)}
-          hint={<>{t('amountHint')}<br />{tc('amountsInUsd')}</>}
+          hint={<>{t('amountHint')}<br />{tc('amountsInSar')}</>}
           error={form.errors.collectedAmount}
         />
         <DatePicker

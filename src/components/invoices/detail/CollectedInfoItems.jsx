@@ -6,12 +6,12 @@ import { useLocaleFormat } from '@/hooks/useLocaleFormat';
 
 import InfoItem from './InfoItem';
 import { collectedSoFar, hasCollection } from '@/models/invoice';
-import { formatCurrency } from '@/utils/formatters';
+import { formatRiyal } from '@/utils/formatters';
 
 /**
- * @param {{ invoice: Object, currency: string }} props
+ * @param {{ invoice: Object }} props
  */
-export default function CollectedInfoItems({ invoice, currency }) {
+export default function CollectedInfoItems({ invoice }) {
   const t = useTranslations('invoices.collected');
   const format = useLocaleFormat();
   if (!hasCollection(invoice)) return null;
@@ -19,8 +19,8 @@ export default function CollectedInfoItems({ invoice, currency }) {
   const collected = collectedSoFar(invoice);
   const share = invoice.totalAmount > 0 ? Math.round((collected / invoice.totalAmount) * 100) : null;
   const summary = t.rich('summary', {
-    collected: formatCurrency(collected, currency),
-    total: formatCurrency(invoice.totalAmount, currency),
+    collected: formatRiyal(collected),
+    total: formatRiyal(invoice.totalAmount),
     amount: (chunks) => <span dir="ltr">{chunks}</span>,
   });
 

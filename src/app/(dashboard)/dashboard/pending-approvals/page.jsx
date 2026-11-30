@@ -3,7 +3,6 @@
 import { useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useSelector } from 'react-redux';
 
 import PageHeader from '@/components/common/PageHeader';
 import Table from '@/components/common/Table';
@@ -13,6 +12,7 @@ import ProjectStatusSelect from '@/components/dashboard/lists/ProjectStatusSelec
 import { pendingApprovalColumns } from '@/components/dashboard/lists/pendingApprovalColumns';
 import { PENDING_TYPES, pendingHref, pendingTypeName } from '@/components/dashboard/lists/pendingTypes';
 import { usePendingApprovalsPage } from '@/components/dashboard/lists/useDashboardLists';
+import { usePendingStatusLabel } from '@/components/dashboard/lists/usePendingStatusLabel';
 import { useProjectStatuses } from '@/components/dashboard/useProjectStatuses';
 import { ROUTES } from '@/constants/routes';
 import { useLocaleFormat } from '@/hooks/useLocaleFormat';
@@ -22,14 +22,18 @@ import { pageInfo } from '@/lib/pageInfo';
 export default function PendingApprovalsPage() {
   const t = useTranslations('dashboard');
   const tn = useTranslations('nav');
+  const tx = useTranslations('table.export');
   const format = useLocaleFormat();
   const router = useRouter();
-  const currency = useSelector((s) => s.ui.currency);
+  const statusLabel = usePendingStatusLabel();
   const [projectStatus, setProjectStatus] = useUrlParam('projectStatus');
   const [type, setType] = useUrlParam('type');
   const statuses = useProjectStatuses();
   const list = usePendingApprovalsPage(projectStatus, type);
-  const columns = useMemo(() => pendingApprovalColumns({ currency, t, format }), [currency, t, format]);
+  const columns = useMemo(
+    () => pendingApprovalColumns({ t, format, tx, statusLabel }),
+    [t, format, tx, statusLabel]
+  );
 
   const byType = list.meta.byType ?? [];
   const all = byType.reduce((sum, entry) => sum + entry.count, 0);
@@ -63,6 +67,8 @@ export default function PendingApprovalsPage() {
           sortable={false}
           emptyMessage={t('pending.pageEmpty')}
           pagination={pageInfo(list.page, list.pageSize, list.total, list.setPage, list.setPageSize)}
+          exportName={t('pending.pageTitle')}
+          exportRows={list.fetchAll}
         />
       )}
     </div>

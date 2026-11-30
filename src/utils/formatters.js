@@ -1,4 +1,5 @@
 import { Currencies_LIST } from "@/constants";
+import { INVOICING_CURRENCY } from "@/constants/currencies";
 
 /**
  * @param {number} amount in BASE_CURRENCY (USD), as the backend sends it
@@ -19,6 +20,15 @@ export function convertFromBase(amount, currency) {
 export function formatCurrency(amount, currency = 'USD', locale = 'en-SA') {
   const missing = amount === null || amount === undefined || isNaN(Number(amount));
   return formatCurrencyAs(missing ? amount : convertFromBase(amount, currency), currency, locale);
+}
+
+/**
+ * @param {number} amount in INVOICING_CURRENCY (SAR), as stored; never converted
+ * @param {string} locale
+ * @returns {string}
+ */
+export function formatRiyal(amount, locale = 'en-SA') {
+  return formatCurrencyAs(amount, INVOICING_CURRENCY, locale);
 }
 
 /**

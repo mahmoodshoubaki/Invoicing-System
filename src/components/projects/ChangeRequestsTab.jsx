@@ -13,7 +13,9 @@ import Button from '@/components/common/Button';
 import Table from '@/components/common/Table';
 import ErrorNote from '@/components/ui/ErrorNote';
 import ChangeRequestStatusBadge from '@/components/changeRequests/view/ChangeRequestStatusBadge';
+import { useChangeRequestStatusLabel } from '@/components/changeRequests/view/useChangeRequestStatusLabel';
 import { useBoqChangeRequests } from '@/components/changeRequests/useBoqChangeRequests';
+import { dateTimeExport } from '@/lib/excelExport';
 import { CR_RULE_KEYS } from '@/constants/changeRequests';
 import { ROUTES } from '@/constants/routes';
 import {
@@ -27,6 +29,8 @@ import { CHROME } from '@/theme/vizPalette';
 function ChangeRequestsTab({ projectCode, boqId, canCreate }) {
   const t = useTranslations('changeRequests.tab');
   const tr = useTranslations('changeRequests.rules');
+  const tTabs = useTranslations('projects.tabs');
+  const statusLabel = useChangeRequestStatusLabel();
   const format = useLocaleFormat();
   const areaLabel = useLookupLabel('changeRequests.areas');
   const router = useRouter();
@@ -36,27 +40,32 @@ function ChangeRequestsTab({ projectCode, boqId, canCreate }) {
   const list = useBoqChangeRequests(boqId, true);
   const encoded = encodeURIComponent(projectCode);
 
+  const reasonsText = (keys) => keys.map((k) => reasonsMap[k]?.label ?? k).join(', ');
+  const typesText = (keys) => keys.map((k) => typesMap[k]?.label ?? k).join(', ');
   const columns = [
     { key: 'number', label: t('columns.request'), render: (number) => <span className="text-xs font-semibold" style={{ color: CHROME.textPrimary }}>{number}</span> },
-    { key: 'statusId', label: t('columns.status'), render: (statusId) => <ChangeRequestStatusBadge statusId={statusId} /> },
+    { key: 'statusId', label: t('columns.status'), exportValue: statusLabel, render: (statusId) => <ChangeRequestStatusBadge statusId={statusId} /> },
     {
       key: 'reasonKeys',
       label: t('columns.reasons'),
-      render: (keys) => <span className="text-xs">{keys.map((k) => reasonsMap[k]?.label ?? k).join(', ') || '—'}</span>,
+      exportValue: reasonsText,
+      render: (keys) => <span className="text-xs">{reasonsText(keys) || '—'}</span>,
     },
     {
       key: 'typeKeys',
       label: t('columns.type'),
-      render: (keys) => <span className="text-xs">{keys.map((k) => typesMap[k]?.label ?? k).join(', ') || '—'}</span>,
+      exportValue: typesText,
+      render: (keys) => <span className="text-xs">{typesText(keys) || '—'}</span>,
     },
     {
       key: 'projectEffectKey',
       label: t('columns.effect'),
+      exportValue: (key) => (key != null ? effectsMap[key]?.label ?? key : null),
       render: (key) => <span className="text-xs">{key != null ? effectsMap[key]?.label ?? key : '—'}</span>,
     },
-    { key: 'affectedAreas', label: t('columns.changes'), render: (areas) => <span className="text-xs" style={{ color: CHROME.textMuted }}>{areas.map(areaLabel).join(', ') || '—'}</span> },
+    { key: 'affectedAreas', label: t('columns.changes'), exportValue: (areas) => areas.map(areaLabel).join(', '), render: (areas) => <span className="text-xs" style={{ color: CHROME.textMuted }}>{areas.map(areaLabel).join(', ') || '—'}</span> },
     { key: 'requestedByName', label: t('columns.raisedBy'), render: (name) => <span className="text-xs">{name ?? '—'}</span> },
-    { key: 'createdOn', label: t('columns.raisedOn'), render: (on) => <span className="text-xs">{on ? format.dateTime(on) : '—'}</span> },
+    { key: 'createdOn', label: t('columns.raisedOn'), ...dateTimeExport, render: (on) => <span className="text-xs">{on ? format.dateTime(on) : '—'}</span> },
   ];
 
   return (
@@ -92,6 +101,7 @@ function ChangeRequestsTab({ projectCode, boqId, canCreate }) {
           sortable={false}
           compact
           onRowClick={(row) => router.push(ROUTES.PROJECT_CHANGE_REQUEST(encoded, row.id))}
+          exportName={`${tTabs('changeRequests')} ${projectCode}`}
           emptyMessage={
             <span className="inline-flex flex-col items-center gap-2">
               <FileDiff size={22} className="text-gray-300" aria-hidden="true" />

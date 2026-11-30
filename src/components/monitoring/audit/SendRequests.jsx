@@ -44,7 +44,7 @@ const RequestRow = memo(function RequestRow({ request, now }) {
             <span style={{ color: CHROME.textSecondary }}>{created} created</span>
             {request.skippedCount > 0 && (
               <span className="rounded-full px-1.5 font-medium" style={{ backgroundColor: withAlpha(STATUS.warning, 0.15), color: CHROME.textPrimary }}>
-                {request.skippedCount} got nothing
+                {request.skippedCount} not notified
               </span>
             )}
           </span>
@@ -158,7 +158,7 @@ export function SendRequests({ types }) {
         <input value={filters.correlationId} onChange={(e) => setFilter({ correlationId: e.target.value })} placeholder="Tracking number" aria-label="Tracking number" className={`${controlClass} w-48 font-mono`} />
         <label className="ml-auto flex items-center gap-1.5 text-[11px]" style={{ color: CHROME.textSecondary }}>
           <input type="checkbox" checked={filters.onlyWithSkipped} onChange={(e) => setFilter({ onlyWithSkipped: e.target.checked })} />
-          Only where somebody got nothing
+          Only requests where someone wasn&rsquo;t notified
         </label>
       </div>
 

@@ -21,8 +21,8 @@ import InvoicingPlanTracker from '@/components/boq/InvoicingPlanTracker';
 import { selectBillingFrequencies } from '@/store/slices/lookupsSlice';
 import { addBOQItem, fetchBOQByProjectCode, selectCurrentBOQ } from '@/store/slices/boqSlice';
 import { createBOQItemForm } from '@/models/boq';
-import { formatCurrency } from '@/utils';
-import { BASE_CURRENCY } from '@/constants/currencies';
+import { formatCurrencyAs } from '@/utils';
+import { INVOICING_CURRENCY } from '@/constants/currencies';
 import {
   fetchMainProjectDetails, selectMainProjectDetails, selectMainDetailsLoading,
   fetchSubProjectsSummary, selectSubProjects, selectSubProjectsLoading,
@@ -43,8 +43,7 @@ export default function NewBOQItemPage() {
   const projectLoading     = useSelector(selectMainDetailsLoading);
   const subProjects        = useSelector(selectSubProjects);
   const subProjectsLoading = useSelector(selectSubProjectsLoading);
-  const currency           = BASE_CURRENCY;
-  const displayCurrency    = useSelector((s) => s.ui.currency);
+  const currency           = INVOICING_CURRENCY;
   const tc                 = useTranslations('common');
   const t                  = useTranslations('boqForm');
   const format             = useLocaleFormat();
@@ -90,7 +89,6 @@ export default function NewBOQItemPage() {
 
   const validate = () => {
     const e = {};
-    if (!form.englishName.trim())                           e.englishName           = t('errors.english');
     if (!form.arabicName.trim())                            e.arabicName            = t('errors.arabic');
     if (!form.quantity || Number(form.quantity) <= 0)       e.quantity              = t('errors.quantity');
     if (form.unitCost === '' || Number(form.unitCost) < 0)  e.unitCost              = t('errors.unitCost');
@@ -172,7 +170,6 @@ export default function NewBOQItemPage() {
             <Input
               label={t('englishDescription')}
               dir="ltr"
-              required
               placeholder={t('englishPlaceholder')}
               value={form.englishName}
               onChange={set('englishName')}
@@ -204,13 +201,13 @@ export default function NewBOQItemPage() {
               value={form.unitCost}
               onChange={set('unitCost')}
               error={errors.unitCost}
-              hint={tc('amountsInUsd')}
+              hint={tc('amountsInSar')}
             />
             <Input
               label={t('totalCost')}
               type="text"
               readOnly
-              value={formatCurrency(form.totalCost, displayCurrency)}
+              value={formatCurrencyAs(form.totalCost, currency)}
               hint={t('totalHint')}
               className="bg-gray-50 cursor-not-allowed"
             />

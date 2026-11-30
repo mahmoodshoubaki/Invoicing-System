@@ -31,7 +31,6 @@ export default function InvoicesPage() {
   const router = useRouter();
   const t = useTranslations('invoices.list');
   const format = useLocaleFormat();
-  const currency = useSelector((s) => s.ui.currency);
   const statuses = useSelector(selectInvoiceStatuses);
   const statusesMap = useSelector(selectInvoiceStatusesMap);
   const colorsMap = useSelector(selectInvoiceStatusColorsMap);
@@ -44,8 +43,8 @@ export default function InvoicesPage() {
   const [collecting, setCollecting] = useState(null);
 
   const columns = useMemo(
-    () => invoiceListColumns({ currency, statusesMap, colorsMap, canMarkCollected, onMarkCollected: setCollecting, t, format }),
-    [currency, statusesMap, colorsMap, canMarkCollected, t, format]
+    () => invoiceListColumns({ statusesMap, colorsMap, canMarkCollected, onMarkCollected: setCollecting, t, format }),
+    [statusesMap, colorsMap, canMarkCollected, t, format]
   );
 
   const handleCollected = () => {
@@ -71,6 +70,8 @@ export default function InvoicesPage() {
           sortable={false}
           emptyMessage={t('noInvoices')}
           pagination={pageInfo(list.page, list.pageSize, list.total, list.setPage, list.setPageSize)}
+          exportName={statusId != null && statusesMap[statusId] ? `${t('title')} - ${statusesMap[statusId]}` : t('title')}
+          exportRows={list.fetchAll}
         />
       )}
       {collecting && (

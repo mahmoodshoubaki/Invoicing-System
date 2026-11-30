@@ -13,9 +13,9 @@ import { sourceNote } from './sourceNote';
 import { TREND_MONTHS } from './useDashboard';
 
 /**
- * @param {{ filters: ReturnType<import('./useDashboard').useDashboardFilters>, financial: { status: string, data: Object|null, error: Error|null, reload: () => void }, trend: { status: string, data: Array|null, error: Error|null, reload: () => void }, money: (v: number) => string, }} props
+ * @param {{ filters: ReturnType<import('./useDashboard').useDashboardFilters>, financial: { status: string, data: Object|null, error: Error|null, reload: () => void }, trend: { status: string, data: Array|null, error: Error|null, reload: () => void }, money: (v: number) => string, riyal: (v: number) => string, }} props
  */
-export default function MonthlyFigures({ filters, financial, trend, money }) {
+export default function MonthlyFigures({ filters, financial, trend, money, riyal }) {
   const t = useTranslations('dashboard');
   const fin = financial.data;
   const label = filters.periodLabel;
@@ -34,7 +34,7 @@ export default function MonthlyFigures({ filters, financial, trend, money }) {
       id: 'collected',
       label: t('monthly.collected'),
       value: fin?.collected ?? null,
-      format: money,
+      format: riyal,
       icon: CheckCircle2,
       accent: SERIES_ROLE.collected,
       footnote: sourceNote(t, financial, t('monthly.collectedNote', { period: label })),
@@ -43,7 +43,7 @@ export default function MonthlyFigures({ filters, financial, trend, money }) {
       id: 'notCollected',
       label: t('monthly.notCollected'),
       value: fin?.notCollected ?? null,
-      format: money,
+      format: riyal,
       icon: CircleX,
       accent: SERIES_ROLE.nonCollected,
       footnote: sourceNote(t, financial, t('monthly.notCollectedNote', { period: label })),

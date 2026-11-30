@@ -3,23 +3,10 @@
 import { memo, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
+import TableExportButton from '@/components/common/TableExportButton';
 import { labelClass } from '@/components/ui/kit';
 import { CHROME } from '@/theme/vizPalette';
-
-function headingOf(key) {
-  const words = String(key).replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase();
-  return words.charAt(0).toUpperCase() + words.slice(1);
-}
-
-function parseRows(text) {
-  if (!text) return [];
-  try {
-    const raw = JSON.parse(text);
-    return Array.isArray(raw) ? raw.filter((r) => r && typeof r === 'object') : [];
-  } catch {
-    return [];
-  }
-}
+import { headingOf, keysOf, listExportColumns, parseRows } from './taskListRows';
 
 /**
  * @param {{ field: Object, value: string }} props
@@ -27,15 +14,20 @@ function parseRows(text) {
 function TaskListField({ field, value }) {
   const t = useTranslations('tasks.form');
   const rows = useMemo(() => parseRows(value), [value]);
-  const keys = useMemo(() => [...new Set(rows.flatMap((r) => Object.keys(r)))], [rows]);
+  const keys = useMemo(() => keysOf(rows), [rows]);
+  const exportColumns = useMemo(() => listExportColumns(keys, rows), [keys, rows]);
+  const title = field.label || field.name;
 
   return (
     <div>
-      <p className={labelClass} style={{ color: CHROME.textSecondary }}>{field.label || field.name}</p>
+      <div className="flex items-center justify-between gap-2">
+        <p className={labelClass} style={{ color: CHROME.textSecondary }}>{title}</p>
+        {rows.length > 0 && <TableExportButton name={title} columns={exportColumns} rows={rows} />}
+      </div>
       {rows.length === 0 ? (
         <p className="text-xs" style={{ color: CHROME.textMuted }}>{t('none')}</p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-gray-100">
+        <div className="mt-1 overflow-x-auto rounded-xl border border-gray-100">
           <table className="w-full border-collapse text-xs">
             <thead>
               <tr className="border-b border-gray-100 bg-gray-50">

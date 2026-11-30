@@ -16,12 +16,14 @@ import { useDashboard, useDashboardFilters } from '@/components/dashboard/useDas
 import Reveal from '@/components/motion/Reveal';
 import { ROUTES } from '@/constants/routes';
 import { selectInvoiceStatuses } from '@/store/slices/lookupsSlice';
-import { formatCurrency } from '@/utils';
+import { formatCurrency, formatCurrencyAs } from '@/utils';
+import { INVOICING_CURRENCY } from '@/constants/currencies';
 
 export default function DashboardPage() {
   const currency = useSelector((state) => state.ui.currency);
   const invoiceStatuses = useSelector(selectInvoiceStatuses);
   const money = (v) => formatCurrency(v, currency);
+  const riyal = (v) => formatCurrencyAs(v, INVOICING_CURRENCY);
   const filters = useDashboardFilters();
   const { financial, invoices, pending, trend, delayed, sla } = useDashboard(filters);
   const listHref = (route) => withProjectStatus(route, filters.projectStatus);
@@ -37,15 +39,15 @@ export default function DashboardPage() {
           delayed={delayed}
           sla={sla}
           projectStatus={filters.projectStatus}
-          money={money}
+          money={riyal}
         />
         {invoices.status === 'error' && <ErrorNote error={invoices.error} onRetry={invoices.reload} />}
 
-        <MonthlyFigures filters={filters} financial={financial} trend={trend} money={money} />
+        <MonthlyFigures filters={filters} financial={financial} trend={trend} money={money} riyal={riyal} />
 
         <Reveal className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <InvoicePipelineCard statuses={invoiceStatuses} invoices={invoices} money={money} />
-          <PendingApprovalsCard source={pending} money={money} href={listHref(ROUTES.DASHBOARD_PENDING_APPROVALS)} />
+          <InvoicePipelineCard statuses={invoiceStatuses} invoices={invoices} money={riyal} />
+          <PendingApprovalsCard source={pending} money={riyal} href={listHref(ROUTES.DASHBOARD_PENDING_APPROVALS)} />
         </Reveal>
 
         <Reveal className="grid grid-cols-1 gap-4 lg:grid-cols-2">

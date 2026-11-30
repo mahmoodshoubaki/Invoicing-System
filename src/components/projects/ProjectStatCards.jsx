@@ -6,13 +6,15 @@ import { useTranslations } from 'next-intl';
 import KpiTile from '@/components/dashboard/KpiTile';
 import Reveal from '@/components/motion/Reveal';
 import { SERIES_ROLE, STATUS } from '@/theme/vizPalette';
-import { formatCurrency } from '@/utils/formatters';
+import { formatCurrency, formatCurrencyAs } from '@/utils/formatters';
+import { INVOICING_CURRENCY } from '@/constants/currencies';
 
 const ltr = (chunks) => <span dir="ltr">{chunks}</span>;
 
 function ProjectStatCards({ totals, currency }) {
   const t = useTranslations('projects.stats');
   const money = (v) => formatCurrency(v, currency);
+  const riyal = (v) => formatCurrencyAs(v, INVOICING_CURRENCY);
   const collectionRate = totals.totalInvoicesValue > 0
     ? Math.round((totals.collectedValue / totals.totalInvoicesValue) * 100)
     : 0;
@@ -42,7 +44,7 @@ function ProjectStatCards({ totals, currency }) {
       id: 'totalInvoices',
       label: t('totalInvoices'),
       value: totals.totalInvoicesValue,
-      format: money,
+      format: riyal,
       icon: FileText,
       accent: SERIES_ROLE.wip,
       footnote: t('totalInvoicesNote'),
@@ -51,7 +53,7 @@ function ProjectStatCards({ totals, currency }) {
       id: 'collected',
       label: t('collected'),
       value: totals.collectedValue,
-      format: money,
+      format: riyal,
       icon: CheckCircle2,
       accent: SERIES_ROLE.collected,
       delta: t('collectedDelta', { rate: collectionRate }),
@@ -62,7 +64,7 @@ function ProjectStatCards({ totals, currency }) {
       id: 'nonCollected',
       label: t('nonCollected'),
       value: totals.nonCollectedValue,
-      format: money,
+      format: riyal,
       icon: Clock,
       accent: STATUS.warning,
       footnote: t('nonCollectedNote'),

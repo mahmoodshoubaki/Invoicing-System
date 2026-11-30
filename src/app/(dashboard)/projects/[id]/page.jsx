@@ -184,6 +184,7 @@ export default function ProjectDetailPage() {
 
             {visibleTab === 'EPM Sub-Projects' && (
               <SubProjectsTab
+                projectCode={projectCode}
                 subProjects={subProjects}
                 subProjectsLoading={subProjectsLoading}
                 currency={currency}
@@ -198,7 +199,6 @@ export default function ProjectDetailPage() {
                 billingFrequenciesMap={billingFrequenciesMap}
                 boqItemStatusesMap={boqItemStatusesMap}
                 boqItemStatusColorsMap={boqItemStatusColorsMap}
-                currency={currency}
               />
             )}
 
@@ -209,13 +209,13 @@ export default function ProjectDetailPage() {
                 invoicesLoading={invoicesLoading}
                 invoiceStatusesMap={invoiceStatusesMap}
                 invoiceStatusColorsMap={invoiceStatusColorsMap}
-                currency={currency}
                 onInvoicesChanged={reloadInvoices}
               />
             )}
 
             {visibleTab === 'Etimad Financial claims' && (
               <FinancialClaimsTab
+                projectCode={projectCode}
                 data={financialClaims.data}
                 loading={financialClaims.loading}
                 error={financialClaims.error}

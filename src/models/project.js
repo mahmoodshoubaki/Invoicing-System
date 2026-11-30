@@ -1,3 +1,5 @@
+import { amountOf } from '@/models/money';
+
 /**
  * @typedef {Object} Project
  * @property {string} id
@@ -108,16 +110,16 @@ export function createProject(raw) {
     bdm:                   raw.bdm    ?? null,
 
     // Financials
-    projectValue:          raw.projectValue                          ?? 0,
+    projectValue:          amountOf(raw.projectValue)                ?? 0,
     vatPercentage:         raw.projectVATPercentage                  ?? 0,
-    vatValue:              raw.projectVATValue                       ?? 0,
-    totalRevenue:          raw.projectTotalRevenue                   ?? 0,
-    revenuePS:             raw.projectRevenue_PS                     ?? 0,
-    revenueLogistics:      raw.projectRevenueL_Logistics             ?? 0,
-    revenueExternalSubs:   raw.projectRevenue_ExternalSubContractors ?? 0,
-    revenueTraining:       raw.projectRevenue_Training               ?? 0,
-    revenueSWLicenses:     raw.projectRevenue_SWLicenses             ?? 0,
-    wip:                   raw.projectWIP                            ?? 0,
+    vatValue:              amountOf(raw.projectVATValue)             ?? 0,
+    totalRevenue:          amountOf(raw.projectTotalRevenue)         ?? 0,
+    revenuePS:             amountOf(raw.projectRevenue_PS)           ?? 0,
+    revenueLogistics:      amountOf(raw.projectRevenue_Logistics)    ?? 0,
+    revenueExternalSubs:   amountOf(raw.projectRevenue_ExternalSubContractors) ?? 0,
+    revenueTraining:       amountOf(raw.projectRevenue_Training)     ?? 0,
+    revenueSWLicenses:     amountOf(raw.projectRevenue_SWLicenses)   ?? 0,
+    wip:                   amountOf(raw.projectWIP)                  ?? 0,
 
     // Timeline
     startDate:             raw.actualStartDate       ?? null,
@@ -175,16 +177,16 @@ export function mapSubProjectSummary(raw) {
   const fin = raw.financialSummary ?? {};
   return {
     ...mapProjectListItem(raw),
-    projectValue:        fin.projectValue                          ?? 0,
-    totalRevenue:         fin.projectTotalRevenue                   ?? 0,
-    revenuePS:             fin.projectRevenue_PS                     ?? 0,
-    revenueLogistics:      fin.projectRevenue_Logistics              ?? 0,
-    revenueExternalSubs:   fin.projectRevenue_ExternalSubContractors ?? 0,
-    revenueTraining:       fin.projectRevenue_Training                ?? 0,
-    revenueSWLicenses:     fin.projectRevenue_SWLicenses              ?? 0,
-    wip:                   fin.projectWIP                             ?? 0,
+    projectValue:        amountOf(fin.projectValue)                ?? 0,
+    totalRevenue:         amountOf(fin.projectTotalRevenue)         ?? 0,
+    revenuePS:             amountOf(fin.projectRevenue_PS)           ?? 0,
+    revenueLogistics:      amountOf(fin.projectRevenue_Logistics)    ?? 0,
+    revenueExternalSubs:   amountOf(fin.projectRevenue_ExternalSubContractors) ?? 0,
+    revenueTraining:       amountOf(fin.projectRevenue_Training)      ?? 0,
+    revenueSWLicenses:     amountOf(fin.projectRevenue_SWLicenses)    ?? 0,
+    wip:                   amountOf(fin.projectWIP)                   ?? 0,
     vatPercentage:         fin.projectVATPercentage                   ?? 0,
-    vatValue:              fin.projectVATValue                        ?? 0,
+    vatValue:              amountOf(fin.projectVATValue)              ?? 0,
   };
 }
 
@@ -231,7 +233,7 @@ export function mapProjectHeader(raw) {
     contractStartDate:  dayOf(raw.contractStartDate),
     contractFinishDate: dayOf(raw.contractFinishDate),
     contractDuration:   raw.contractDuration ?? null,
-    projectValue:       raw.projectValue ?? null,
+    projectValue:       amountOf(raw.projectValue) ?? null,
     bdm:                raw.bdm ?? null,
     bdmUsername:        raw.bdmUsername ?? null,
     buHead:             raw.buHead ?? null,

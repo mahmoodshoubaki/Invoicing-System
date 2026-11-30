@@ -29,8 +29,9 @@ import { DELETABLE_INVOICE_STATUS_IDS, INVOICE_STATUS_ID } from '@/constants/sta
 import { baselineDateOrPending, invoiceNumberOrPending } from '@/utils/invoiceDisplay';
 import TargetRunsModal from '@/components/workflow/runs/TargetRunsModal';
 import { TARGET_TYPE } from '@/constants/workflow';
-import { formatCurrency, formatPercentage, formatFileSize } from '@/utils/formatters';
+import { formatRiyal, formatPercentage, formatFileSize } from '@/utils/formatters';
 import { iconForFileName } from '@/utils/attachmentIcon';
+import { itemName } from '@/lib/itemName';
 import { saveBlob } from '@/utils/saveBlob';
 import { fetchInvoiceById, selectSelectedInvoice, selectInvoicesLoading } from '@/store/slices/invoicesSlice';
 import { selectInvoiceStatusesMap, selectInvoiceStatusColorsMap } from '@/store/slices/lookupsSlice';
@@ -50,7 +51,6 @@ function InvoiceDetailContent() {
   const { can } = usePermission();
   const canViewRuns = allow(can, WORKFLOW_INSTANCE_PERMISSIONS.VIEW);
 
-  const currency = useSelector((s) => s.ui.currency);
   const invoice = useSelector(selectSelectedInvoice);
   const isLoading = useSelector(selectInvoicesLoading);
   const invoiceStatusesMap = useSelector(selectInvoiceStatusesMap);
@@ -114,7 +114,6 @@ function InvoiceDetailContent() {
         open={historyOpen}
         onClose={() => setHistoryOpen(false)}
         invoiceId={invoice.id}
-        currency={currency}
       />
 
       {deleteOpen && (
@@ -201,10 +200,8 @@ function InvoiceDetailContent() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <InfoItem icon={FileText} label={t('invoiceNumber')} value={invoiceNumberOrPending(invoice, t('pendingNumber'))} valueClass="font-mono font-semibold" />
-              <InfoItem icon={DollarSign} label={t('totalAmount')} value={formatCurrency(invoice.totalAmount, currency)} valueClass="font-semibold text-primary" />
-              <CollectedInfoItems invoice={invoice} currency={currency} />
-              <InfoItem icon={DollarSign} label={t('revenue')} value={formatCurrency(invoice.revenue, currency)} />
-              <InfoItem icon={DollarSign} label={t('wip')} value={formatCurrency(invoice.wip, currency)} />
+              <InfoItem icon={DollarSign} label={t('totalAmount')} value={formatRiyal(invoice.totalAmount)} valueClass="font-semibold text-primary" />
+              <CollectedInfoItems invoice={invoice} />
               <InfoItem icon={Percent} label={t('vatRate')} value={formatPercentage(invoice.vat)} />
               <InfoItem icon={User} label={t('submittedBy')} value={invoice.submittedByName} />
               <InfoItem icon={Calendar} label={t('submissionDate')} value={format.date(invoice.submissionDate)} />
@@ -216,9 +213,13 @@ function InvoiceDetailContent() {
             </div>
           </Card>
 
-          <InvoicePaymentsCard payments={invoice.payments} currency={currency} />
+          <InvoicePaymentsCard payments={invoice.payments} invoiceNumber={invoice.invoiceNumber} />
 
-          <FinancialClaimCard key={`${invoice.id}:${invoice.financialClaimReference ?? ''}`} invoiceId={invoice.id} />
+          <FinancialClaimCard
+            key={`${invoice.id}:${invoice.financialClaimReference ?? ''}`}
+            invoiceId={invoice.id}
+            invoiceNumber={invoice.invoiceNumber}
+          />
 
           <Card>
             <h3 className="text-sm font-semibold text-gray-700 mb-4 pb-3 border-b border-gray-100">
@@ -231,8 +232,8 @@ function InvoiceDetailContent() {
                 {invoice.lines.map((line) => (
                   <div key={line.id} className="p-3 bg-gray-50 rounded-lg">
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-gray-800">{line.itemTitleEnSnapshot}</p>
-                      {line.itemTitleArSnapshot && (
+                      <p className="text-sm font-semibold text-gray-800" dir="auto">{itemName(line.itemTitleEnSnapshot, line.itemTitleArSnapshot)}</p>
+                      {line.itemTitleEnSnapshot && line.itemTitleArSnapshot && (
                         <p className="text-xs text-gray-400 mt-0.5" >{line.itemTitleArSnapshot}</p>
                       )}
                       {line.itemDescriptionSnapshot && (
@@ -246,11 +247,11 @@ function InvoiceDetailContent() {
                       </div>
                       <div>
                         <p className="text-gray-400">{t('billedUnitPrice')}</p>
-                        <p className="font-semibold text-gray-700">{formatCurrency(line.billedUnitPrice, currency)}</p>
+                        <p className="font-semibold text-gray-700">{formatRiyal(line.billedUnitPrice)}</p>
                       </div>
                       <div>
                         <p className="text-gray-400">{t('lineTotal')}</p>
-                        <p className="font-semibold text-primary">{formatCurrency(line.billedUnitPrice * line.quantity, currency)}</p>
+                        <p className="font-semibold text-primary">{formatRiyal(line.billedUnitPrice * line.quantity)}</p>
                       </div>
                       <div>
                         <p className="text-gray-400">{t('submissionVariance')}</p>

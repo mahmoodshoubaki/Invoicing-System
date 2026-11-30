@@ -11,17 +11,17 @@ import { DatePicker, Input, NumberInput, Select, Textarea } from '@/components/f
 import InvoicingPlanTracker from '@/components/boq/InvoicingPlanTracker';
 import { newItemTotal } from '@/lib/changeRequest/newItemDraft';
 import { selectBillingFrequencies } from '@/store/slices/lookupsSlice';
-import { BASE_CURRENCY } from '@/constants/currencies';
+import { INVOICING_CURRENCY } from '@/constants/currencies';
 import { CHROME, STATUS } from '@/theme/vizPalette';
-import { formatCurrency } from '@/utils';
+import { formatRiyal } from '@/utils';
 import { toISODate } from '@/utils/dateUtils';
+import { itemName } from '@/lib/itemName';
 
 /**
  * @param {{ draft: Object, problems: Object|null, plan: { busy?: boolean, error?: string|null }|undefined, window: { start: string, end: string }, locked?: boolean, onField: (key, field, value) => void, onCycles: (key, cycles) => void, onRemove: (key) => void, revealToken: number, }} props
  */
 function NewItemCard({ draft, problems, plan, window, locked = false, onField, onCycles, onRemove, revealToken = 0 }) {
-  const currency = BASE_CURRENCY;
-  const displayCurrency = useSelector((s) => s.ui.currency);
+  const currency = INVOICING_CURRENCY;
   const tc = useTranslations('common');
   const t = useTranslations('changeRequests.item');
   const billingLabel = useLookupLabel('billingFrequency');
@@ -56,11 +56,11 @@ function NewItemCard({ draft, problems, plan, window, locked = false, onField, o
           />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-semibold" style={{ color: CHROME.textPrimary }}>
-              {v.englishName.trim() || t('newItem')}
+              <span dir="auto">{itemName(v.englishName, v.arabicName, t('newItem'))}</span>
               <span className="ms-1.5 rounded-full px-1.5 py-px text-[10px] font-semibold" style={{ backgroundColor: '#e7f6ee', color: STATUS.good }}>{t('newBadge')}</span>
             </span>
             <span className="block text-[11px]" style={{ color: CHROME.textMuted }}>
-              {formatCurrency(newItemTotal(v), displayCurrency)}
+              {formatRiyal(newItemTotal(v))}
               {problemCount > 0 && <span style={{ color: STATUS.critical }}> · {t('toFix', { count: problemCount })}</span>}
             </span>
           </span>
@@ -71,24 +71,24 @@ function NewItemCard({ draft, problems, plan, window, locked = false, onField, o
       {open && (
         <>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <Input label={t('englishDescription')} dir="ltr" required value={v.englishName} onChange={set('englishName')} disabled={locked} error={errors.englishName} />
+            <Input label={t('englishDescription')} dir="ltr" value={v.englishName} onChange={set('englishName')} disabled={locked} error={errors.englishName} />
             <Input label={t('arabicDescription')} required dir="rtl" value={v.arabicName} onChange={set('arabicName')} disabled={locked} error={errors.arabicName} />
             <Input label={t('quantity')} required type="number" min="0" step=".01" value={v.quantity} onChange={set('quantity')} disabled={locked} error={errors.quantity} />
             {locked ? (
               <Input
-                label={t('unitCostIn', { currency: displayCurrency })}
+                label={t('unitCostIn', { currency })}
                 readOnly
-                value={formatCurrency(Number(v.unitCost) || 0, displayCurrency)}
+                value={formatRiyal(Number(v.unitCost) || 0)}
                 error={errors.unitCost}
                 className="cursor-not-allowed bg-gray-50"
               />
             ) : (
-              <NumberInput label={t('unitCostIn', { currency })} required hint={tc('amountsInUsd')} value={v.unitCost} onChange={set('unitCost')} error={errors.unitCost} />
+              <NumberInput label={t('unitCostIn', { currency })} required hint={tc('amountsInSar')} value={v.unitCost} onChange={set('unitCost')} error={errors.unitCost} />
             )}
             <Input
-              label={t('totalCost') + " (" + displayCurrency + ")"}
+              label={t('totalCost') + " (" + currency + ")"}
               readOnly
-              value={formatCurrency(newItemTotal(v), displayCurrency)}
+              value={formatRiyal(newItemTotal(v))}
               hint={t('totalHint')}
               className="cursor-not-allowed bg-gray-50"
             />

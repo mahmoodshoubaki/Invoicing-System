@@ -2,12 +2,12 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-import { pageParams } from '@/lib/fetchAllPages';
+import { fetchAllPages, pageParams } from '@/lib/fetchAllPages';
 
 /**
  * @param {(query: { skip: number, take: number }) => Promise<{ rows: Array, total: number }>} fetchPage
  * @param {{ key?: string, initialPageSize?: number, enabled?: boolean }} [options]
- * @returns {{ rows: Array, total: number, meta: Object, page: number, pageSize: number, loading: boolean, error: Error|null, setPage: (page: number) => void, setPageSize: (size: number) => void, reload: () => void, }}
+ * @returns {{ rows: Array, total: number, meta: Object, page: number, pageSize: number, loading: boolean, error: Error|null, setPage: (page: number) => void, setPageSize: (size: number) => void, reload: () => void, fetchAll: () => Promise<Array> }}
  */
 export function useServerPage(fetchPage, { key = '', initialPageSize = 25, enabled = true } = {}) {
   const [paging, setPaging] = useState({ key, page: 1, pageSize: initialPageSize });
@@ -34,6 +34,7 @@ export function useServerPage(fetchPage, { key = '', initialPageSize = 25, enabl
   const setPage = useCallback((next) => setPaging({ key, page: next, pageSize }), [key, pageSize]);
   const setPageSize = useCallback((size) => setPaging({ key, page: 1, pageSize: size }), [key]);
   const reload = useCallback(() => setReloads((n) => n + 1), []);
+  const fetchAll = useCallback(() => fetchAllPages((skip, take) => fetchPage({ skip, take })), [fetchPage]);
 
   const current = result.sig === sig;
   return {
@@ -47,5 +48,6 @@ export function useServerPage(fetchPage, { key = '', initialPageSize = 25, enabl
     setPage,
     setPageSize,
     reload,
+    fetchAll,
   };
 }

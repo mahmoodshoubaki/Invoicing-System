@@ -11,8 +11,9 @@ import Button from '@/components/common/Button';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { StatusBadge } from '@/components/common/Badge';
 import VarianceBadge from '@/components/common/VarianceBadge';
-import { formatCurrency, formatPercentage, formatFileSize } from '@/utils/formatters';
+import { formatRiyal, formatPercentage, formatFileSize } from '@/utils/formatters';
 import { iconForFileName } from '@/utils/attachmentIcon';
+import { itemName } from '@/lib/itemName';
 import { saveBlob } from '@/utils/saveBlob';
 import { invoiceRepository } from '@/repositories/invoiceRepository';
 import { useToast } from '@/hooks/useToast';
@@ -25,7 +26,7 @@ import {
 import { selectInvoiceStatusesMap, selectInvoiceStatusColorsMap } from '@/store/slices/lookupsSlice';
 import { collectedSoFar, hasCollection } from '@/models/invoice';
 
-function HistoryEntry({ entry, isLatest, currency, invoiceId, invoiceStatusesMap, invoiceStatusColorsMap }) {
+function HistoryEntry({ entry, isLatest, invoiceId, invoiceStatusesMap, invoiceStatusColorsMap }) {
   const [expanded, setExpanded] = useState(false);
   const [downloadingIds, setDownloadingIds] = useState(new Set());
   const toast = useToast();
@@ -75,7 +76,7 @@ function HistoryEntry({ entry, isLatest, currency, invoiceId, invoiceStatusesMap
             )}
           </div>
           <div className="flex items-center gap-3 shrink-0">
-            <span className="text-sm font-semibold text-gray-800">{formatCurrency(entry.totalAmount, currency)}</span>
+            <span className="text-sm font-semibold text-gray-800">{formatRiyal(entry.totalAmount)}</span>
             <ChevronDown size={16} className={`text-gray-400 transition-transform ${expanded ? 'rotate-180' : ''}`} />
           </div>
         </button>
@@ -83,14 +84,6 @@ function HistoryEntry({ entry, isLatest, currency, invoiceId, invoiceStatusesMap
         {expanded && (
           <div className="px-4 py-4 border-t border-gray-100 flex flex-col gap-4">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-              <div>
-                <p className="text-gray-400 flex items-center gap-1"><DollarSign size={11} /> {t('revenue')}</p>
-                <p className="font-semibold text-gray-700 mt-0.5">{formatCurrency(entry.revenue, currency)}</p>
-              </div>
-              <div>
-                <p className="text-gray-400 flex items-center gap-1"><DollarSign size={11} /> {t('wip')}</p>
-                <p className="font-semibold text-gray-700 mt-0.5">{formatCurrency(entry.wip, currency)}</p>
-              </div>
               <div>
                 <p className="text-gray-400 flex items-center gap-1"><Percent size={11} /> {t('vat')}</p>
                 <p className="font-semibold text-gray-700 mt-0.5">{formatPercentage(entry.vat)}</p>
@@ -114,7 +107,7 @@ function HistoryEntry({ entry, isLatest, currency, invoiceId, invoiceStatusesMap
               <div>
                 <p className="text-gray-400 flex items-center gap-1"><DollarSign size={11} /> {t('collected')}</p>
                 <p className="font-semibold text-gray-700 mt-0.5">
-                  {hasCollection(entry) ? formatCurrency(collectedSoFar(entry), currency) : '—'}
+                  {hasCollection(entry) ? formatRiyal(collectedSoFar(entry)) : '—'}
                 </p>
               </div>
               <div>
@@ -135,12 +128,12 @@ function HistoryEntry({ entry, isLatest, currency, invoiceId, invoiceStatusesMap
                 <div className="flex flex-col gap-2">
                   {entry.lines.map((line) => (
                     <div key={line.id} className="p-2.5 bg-gray-50 rounded-lg text-xs">
-                      <p className="font-medium text-gray-800">{line.itemTitleEnSnapshot}</p>
+                      <p className="font-medium text-gray-800" dir="auto">{itemName(line.itemTitleEnSnapshot, line.itemTitleArSnapshot)}</p>
                       <div className="flex items-center gap-3 mt-1 text-gray-500">
                         <span>{t('qty', { value: line.quantity })}</span>
-                        <span>{t.rich('unit', { value: formatCurrency(line.billedUnitPrice, currency), amount: (chunks) => <span dir="ltr">{chunks}</span> })}</span>
+                        <span>{t.rich('unit', { value: formatRiyal(line.billedUnitPrice), amount: (chunks) => <span dir="ltr">{chunks}</span> })}</span>
                         <span className="font-semibold text-primary">
-                          {t.rich('lineTotal', { value: formatCurrency(line.billedUnitPrice * line.quantity, currency), amount: (chunks) => <span dir="ltr">{chunks}</span> })}
+                          {t.rich('lineTotal', { value: formatRiyal(line.billedUnitPrice * line.quantity), amount: (chunks) => <span dir="ltr">{chunks}</span> })}
                         </span>
                       </div>
                       {line.varianceDays != null && (
@@ -187,7 +180,7 @@ function HistoryEntry({ entry, isLatest, currency, invoiceId, invoiceStatusesMap
   );
 }
 
-export default function InvoiceHistoryModal({ open, onClose, invoiceId, currency }) {
+export default function InvoiceHistoryModal({ open, onClose, invoiceId }) {
   const t = useTranslations('invoices.history');
   const dispatch = useDispatch();
   const history = useSelector(selectInvoiceHistory);
@@ -222,7 +215,6 @@ export default function InvoiceHistoryModal({ open, onClose, invoiceId, currency
               key={i}
               entry={entry}
               isLatest={i === 0}
-              currency={currency}
               invoiceId={invoiceId}
               invoiceStatusesMap={invoiceStatusesMap}
               invoiceStatusColorsMap={invoiceStatusColorsMap}

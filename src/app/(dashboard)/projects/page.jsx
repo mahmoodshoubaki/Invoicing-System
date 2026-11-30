@@ -24,8 +24,9 @@ import { CHROME } from '@/theme/vizPalette';
 export default function ProjectsPage() {
   const t = useTranslations('projects');
   const tn = useTranslations('nav');
+  const tx = useTranslations('table.export');
   const statusLabel = useProjectStatusLabel();
-  const columns = useMemo(() => projectColumns(t, statusLabel), [t, statusLabel]);
+  const columns = useMemo(() => projectColumns(t, statusLabel, tx), [t, statusLabel, tx]);
   const router = useRouter();
   const [view, setView] = useState('grid');
   const list = useProjectsList();
@@ -68,6 +69,8 @@ export default function ProjectsPage() {
         onRowClick={(row) => router.push(`/projects/${encodeURIComponent(row.projectCode)}`)}
         sortable={false}
         pagination={pagination}
+        exportName={tn('projects')}
+        exportRows={list.fetchAll}
       />
     );
   }

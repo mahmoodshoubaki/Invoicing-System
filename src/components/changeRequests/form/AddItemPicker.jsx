@@ -8,13 +8,14 @@ import Button from '@/components/common/Button';
 import { controlClass } from '@/components/ui/kit';
 import { STATUS } from '@/theme/vizPalette';
 import { withAlpha } from '@/utils/color';
+import { itemName } from '@/lib/itemName';
 
 /**
  * @param {{ form: ReturnType<import('./useChangeRequestForm').useChangeRequestForm>, choices: Array<{ item: Object, blocker: { reason: string, short: string }|null }>, }} props
  */
 export default function AddItemPicker({ form, choices }) {
   const t = useTranslations('changeRequests.form');
-  const nameOf = (item) => item.englishName ?? t('itemFallback', { id: item.id });
+  const nameOf = (item) => itemName(item.englishName, item.arabicName, t('itemFallback', { id: item.id }));
   const [picked, setPicked] = useState('');
   const busy = form.adding.itemId != null;
   const open = choices.filter((c) => !c.blocker);

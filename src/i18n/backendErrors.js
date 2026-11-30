@@ -73,6 +73,7 @@ const PATTERNS = [
   [/^(.+) cannot be left empty\.$/, ([, f]) => field(f) && `لا يمكن ترك ${field(f)} فارغًا.`],
   [/^(.+) has an invalid Date Format$/, ([, f]) => field(f) && `صيغة ${field(f)} غير صحيحة.`],
   [/^These BOQ items cannot be sent for approval: (.+)\. Only items that are Draft or Rejected can be, so deselect the rest\.$/, ([, ids]) => `لا يمكن إرسال هذه البنود للموافقة: ${ids}. يمكن إرسال البنود بحالة مسودة أو مرفوضة فقط، لذا ألغِ تحديد البقية.`],
+  [/^The BOQ items add up to SAR ([\d,.]+), which is more than the project value of USD ([\d,.]+) \(SAR ([\d,.]+)\)\.$/, ([, total, usd, sar]) => `مجموع بنود جدول الكميات ${total} ريال، وهو أكبر من قيمة المشروع ${usd} دولار (${sar} ريال).`],
   [/^The BOQ items add up to ([\d,.]+), which is more than the project value of ([\d,.]+)\.$/, ([, total, value]) => `مجموع بنود جدول الكميات ${total} دولار، وهو أكبر من قيمة المشروع ${value} دولار.`],
   [/^Only the person who raised (.+) can edit it\.$/, ([, n]) => `لا يمكن تعديل ${n} إلا لمن قدّمه.`],
   [/^(.+) is still open on this BOQ\. Only one change request can be open at a time\.$/, ([, n]) => `${n} لا يزال مفتوحًا على جدول الكميات هذا، ولا يمكن فتح أكثر من طلب تغيير واحد في الوقت نفسه.`],

@@ -22,9 +22,9 @@ function Part({ title, children }) {
 }
 
 /**
- * @param {{ version: Object, changeRequestId: number|string, projectCode: string }} props
+ * @param {{ version: Object, changeRequestId: number|string, projectCode: string, exportFor?: string }} props
  */
-export default function ChangeRequestVersionDetails({ version, changeRequestId, projectCode }) {
+export default function ChangeRequestVersionDetails({ version, changeRequestId, projectCode, exportFor }) {
   const t = useTranslations('changeRequests.history');
   const language = useSelector(selectLanguage);
   const nothingChanged = version.fieldChanges.length === 0 && version.cycleChanges.length === 0 && version.newItems.length === 0;
@@ -51,9 +51,9 @@ export default function ChangeRequestVersionDetails({ version, changeRequestId, 
         </Part>
       )}
       {nothingChanged && <p className="text-xs" style={{ color: CHROME.textMuted }}>{t('nothingChanged')}</p>}
-      {version.fieldChanges.length > 0 && <FieldChangesTable changes={version.fieldChanges} />}
-      {version.cycleChanges.length > 0 && <CycleChangesTable changes={version.cycleChanges} />}
-      {version.newItems.length > 0 && <NewItemsTable items={version.newItems} projectCode={projectCode} />}
+      {version.fieldChanges.length > 0 && <FieldChangesTable changes={version.fieldChanges} exportFor={exportFor} />}
+      {version.cycleChanges.length > 0 && <CycleChangesTable changes={version.cycleChanges} exportFor={exportFor} />}
+      {version.newItems.length > 0 && <NewItemsTable items={version.newItems} projectCode={projectCode} exportFor={exportFor} />}
       <Part title={t('files')}>
         <AttachmentList
           files={version.attachments}

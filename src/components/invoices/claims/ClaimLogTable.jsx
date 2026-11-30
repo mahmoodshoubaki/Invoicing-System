@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { useLocaleFormat } from '@/hooks/useLocaleFormat';
 import Table from '@/components/common/Table';
 import Button from '@/components/common/Button';
+import { dateExport, dateTimeExport } from '@/lib/excelExport';
 import { localName } from '@/utils/localName';
 import { selectLanguage } from '@/store/slices/uiSlice';
 
@@ -22,10 +23,11 @@ function Stamp({ name, on }) {
 }
 
 /**
- * @param {{ entries: object[], loading: boolean, canEdit: boolean, canDelete: boolean, onEdit: (entry: object) => void, onDelete: (entry: object) => void }} props
+ * @param {{ entries: object[], loading: boolean, canEdit: boolean, canDelete: boolean, onEdit: (entry: object) => void, onDelete: (entry: object) => void, exportName?: string }} props
  */
-function ClaimLogTable({ entries, loading, canEdit, canDelete, onEdit, onDelete }) {
+function ClaimLogTable({ entries, loading, canEdit, canDelete, onEdit, onDelete, exportName }) {
   const t = useTranslations('claims.log');
+  const tx = useTranslations('table.export');
   const format = useLocaleFormat();
   const language = useSelector(selectLanguage);
 
@@ -34,11 +36,13 @@ function ClaimLogTable({ entries, loading, canEdit, canDelete, onEdit, onDelete 
     {
       key: 'stageNameEn',
       label: t('stage'),
+      exportValue: (_, row) => localName(row.stageNameEn, row.stageNameAr, language),
       render: (_, row) => <span dir="auto">{localName(row.stageNameEn, row.stageNameAr, language)}</span>,
     },
     {
       key: 'actionDate',
       label: t('date'),
+      ...dateExport,
       render: (value) => <span className="whitespace-nowrap tabular-nums">{format.date(value) || '—'}</span>,
     },
     {
@@ -47,7 +51,9 @@ function ClaimLogTable({ entries, loading, canEdit, canDelete, onEdit, onDelete 
       render: (value) => (value ? <span dir="auto" className="whitespace-pre-line">{value}</span> : '—'),
     },
     { key: 'addedByName', label: t('addedBy'), render: (_, row) => <Stamp name={row.addedByName} on={row.addedOn} /> },
+    { key: 'addedOn', label: tx('addedOn'), exportOnly: true, ...dateTimeExport },
     { key: 'updatedByName', label: t('updatedBy'), render: (_, row) => <Stamp name={row.updatedByName} on={row.updatedOn} /> },
+    { key: 'updatedOn', label: tx('updatedOn'), exportOnly: true, ...dateTimeExport },
     ...(canEdit || canDelete ? [{
       key: 'actions',
       label: '',
@@ -71,7 +77,7 @@ function ClaimLogTable({ entries, loading, canEdit, canDelete, onEdit, onDelete 
         </div>
       ),
     }] : []),
-  ], [language, canEdit, canDelete, onEdit, onDelete, t, format]);
+  ], [language, canEdit, canDelete, onEdit, onDelete, t, tx, format]);
 
   return (
     <Table
@@ -83,6 +89,7 @@ function ClaimLogTable({ entries, loading, canEdit, canDelete, onEdit, onDelete 
       resizable={false}
       compact
       emptyMessage={t('empty')}
+      exportName={exportName}
     />
   );
 }

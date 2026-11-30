@@ -1,6 +1,5 @@
-import { formatCurrency, formatDate } from '@/utils';
+import { formatCurrency, formatDate, formatRiyal } from '@/utils';
 
-const MONEY = new Set(['projectValue', 'unitCost']);
 const DATES = new Set(['expectedInvoicingDate', 'contractStartDate', 'baselineInvoicingDate']);
 
 /**
@@ -10,7 +9,8 @@ const DATES = new Set(['expectedInvoicingDate', 'contractStartDate', 'baselineIn
  */
 export function formatChangeValue(fieldName, value, { currency, frequencies, formatDay = formatDate, frequencyLabel = (label) => label, monthsLabel }) {
   if (value == null || value === '') return '—';
-  if (MONEY.has(fieldName)) return formatCurrency(Number(value) || 0, currency);
+  if (fieldName === 'projectValue') return formatCurrency(Number(value) || 0, currency);
+  if (fieldName === 'unitCost') return formatRiyal(Number(value) || 0);
   if (DATES.has(fieldName)) return formatDay(value) || value;
   if (fieldName === 'billingFrequencyId') {
     const label = frequencies.find((f) => String(f.id) === String(value))?.label;

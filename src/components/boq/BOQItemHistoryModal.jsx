@@ -9,7 +9,10 @@ import Table from '@/components/common/Table';
 import { StatusBadge } from '@/components/common/Badge';
 import { useLocaleFormat } from '@/hooks/useLocaleFormat';
 import { useLookupLabel } from '@/hooks/useLookupLabel';
-import { formatCurrency } from '@/utils/formatters';
+import { formatCurrencyAs } from '@/utils/formatters';
+import { dateExport, dateTimeExport, moneyAsExport } from '@/lib/excelExport';
+import { INVOICING_CURRENCY } from '@/constants/currencies';
+import { itemName } from '@/lib/itemName';
 import {
   selectBillingFrequenciesMap,
   selectBoqItemStatusesMap,
@@ -24,10 +27,11 @@ import {
 
 export default function BOQItemHistoryModal({ open, onClose, boqItemId }) {
   const t = useTranslations('boq');
+  const tx = useTranslations('table.export');
   const format = useLocaleFormat();
   const frequencyLabel = useLookupLabel('billingFrequency');
   const dispatch = useDispatch();
-  const currency = useSelector((s) => s.ui.currency);
+  const currency = INVOICING_CURRENCY;
   const billingFrequenciesMap = useSelector(selectBillingFrequenciesMap);
   const boqStatusesMap = useSelector(selectBoqItemStatusesMap);
   const boqStatusColorsMap = useSelector(selectBoqItemStatusColorsMap);
@@ -49,8 +53,8 @@ export default function BOQItemHistoryModal({ open, onClose, boqItemId }) {
       render: (val, row) => (
         <>
         <div className={row.isDeleted ? 'opacity-50 line-through' : ''}>
-          <p className="font-medium text-gray-800">{val}</p>
-          <p className="text-xs text-gray-400 mt-0.5" dir="rtl">{row.arabicName}</p>
+          <p className="font-medium text-gray-800" dir="auto">{itemName(val, row.arabicName)}</p>
+          {val && row.arabicName && <p className="text-xs text-gray-400 mt-0.5" dir="rtl">{row.arabicName}</p>}
         </div>
         <div>
           <p className="text-xs text-gray-400 mt-0.5">{row.notes}</p>
@@ -58,33 +62,41 @@ export default function BOQItemHistoryModal({ open, onClose, boqItemId }) {
         </>
       ),
     },
+    { key: 'arabicName', label: tx('arabicName'), exportOnly: true },
+    { key: 'notes', label: tx('notes'), exportOnly: true },
+    { key: 'isDeleted', label: tx('deleted'), exportOnly: true, exportValue: (val) => (val ? tx('yes') : null) },
     { key: 'quantity', label: t('columns.qty'), align: 'right' },
     {
       key: 'unitCost',
       label: t('columns.unitCost'),
       align: 'right',
-      render: (val) => formatCurrency(val, currency),
+      ...moneyAsExport(t('columns.unitCost'), currency),
+      render: (val) => formatCurrencyAs(val, currency),
     },
     {
       key: 'totalCost',
       label: t('columns.totalCost'),
       align: 'right',
-      render: (val) => formatCurrency(val, currency),
+      ...moneyAsExport(t('columns.totalCost'), currency),
+      render: (val) => formatCurrencyAs(val, currency),
     },
     {
       key: 'statusId',
       label: t('columns.status'),
       sortable: false,
+      exportValue: (val) => boqStatusesMap[val] ?? String(val),
       render: (val) => <StatusBadge status={boqStatusesMap[val] ?? String(val)} colors={boqStatusColorsMap[val]} />,
     },
     {
       key: 'baselineInvoicingDate',
       label: t('columns.baselineDate'),
+      ...dateExport,
       render: (val) => format.date(val),
     },
     {
       key: 'billingFrequencyId',
       label: t('columns.billingFrequency'),
+      exportValue: (val) => frequencyLabel(billingFrequenciesMap[val]),
       render: (val) => frequencyLabel(billingFrequenciesMap[val]) ?? '—',
     },
     {
@@ -95,6 +107,7 @@ export default function BOQItemHistoryModal({ open, onClose, boqItemId }) {
     {
       key: 'updatedOn',
       label: t('columns.updatedOn'),
+      ...dateTimeExport,
       render: (val) => format.dateTime(val) || '—',
     },
   ];
@@ -108,6 +121,7 @@ export default function BOQItemHistoryModal({ open, onClose, boqItemId }) {
         isLoading={isLoading}
         emptyMessage={t('history.empty')}
         sortable={false}
+        exportName={[t('history.title'), itemName(history[0]?.englishName, history[0]?.arabicName, '')].filter(Boolean).join(' ')}
       />
     </Modal>
   );

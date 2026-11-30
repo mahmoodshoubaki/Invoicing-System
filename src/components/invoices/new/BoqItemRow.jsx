@@ -8,15 +8,16 @@ import { useLookupLabel } from '@/hooks/useLookupLabel';
 import { Input } from '@/components/forms/FormField';
 import { StatusBadge } from '@/components/common/Badge';
 import VarianceBadge from '@/components/common/VarianceBadge';
-import { formatCurrency } from '@/utils/formatters';
+import { formatRiyal } from '@/utils/formatters';
+import { itemName } from '@/lib/itemName';
 import {
   selectBillingFrequenciesMap, selectTrackerCycleStatusColorsMap, selectTrackerCycleStatusesMap,
 } from '@/store/slices/lookupsSlice';
 
 /**
- * @param {{ boq: Object, line: { quantity: string } | undefined, qtyError: string|undefined, currency: string, onToggle: (id) => void, onQuantity: (id, qty) => void, }} props
+ * @param {{ boq: Object, line: { quantity: string } | undefined, qtyError: string|undefined, onToggle: (id) => void, onQuantity: (id, qty) => void, }} props
  */
-export default function BoqItemRow({ boq, line, qtyError, currency, onToggle, onQuantity }) {
+export default function BoqItemRow({ boq, line, qtyError, onToggle, onQuantity }) {
   const t = useTranslations('invoices.picker');
   const frequencyLabel = useLookupLabel('billingFrequency');
   const billingFrequenciesMap = useSelector(selectBillingFrequenciesMap);
@@ -48,8 +49,8 @@ export default function BoqItemRow({ boq, line, qtyError, currency, onToggle, on
           {isSelected ? <CheckSquare size={18} /> : <Square size={18} />}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-gray-800 truncate">{boq.englishName}</p>
-          {boq.arabicName && (
+          <p className="text-sm font-medium text-gray-800 truncate" dir="auto">{itemName(boq.englishName, boq.arabicName)}</p>
+          {boq.englishName && boq.arabicName && (
             <p className="text-xs text-gray-400 truncate" dir="rtl">{boq.arabicName}</p>
           )}
         </div>
@@ -71,7 +72,7 @@ export default function BoqItemRow({ boq, line, qtyError, currency, onToggle, on
             {frequencyLabel(billingFrequenciesMap[boq.billingFrequencyId]) ?? '—'}
           </span>
           <span className="text-sm font-semibold text-gray-700 whitespace-nowrap">
-            {t.rich('perUnit', { value: formatCurrency(boq.unitCost, currency), amount: (chunks) => <span dir="ltr">{chunks}</span> })}
+            {t.rich('perUnit', { value: formatRiyal(boq.unitCost), amount: (chunks) => <span dir="ltr">{chunks}</span> })}
           </span>
         </div>
       </button>
@@ -87,7 +88,7 @@ export default function BoqItemRow({ boq, line, qtyError, currency, onToggle, on
             </div>
             <div>
               <p className="text-gray-400 uppercase tracking-wide">{t('unitCost')}</p>
-              <p className="font-semibold text-gray-700 mt-0.5">{formatCurrency(boq.unitCost, currency)}</p>
+              <p className="font-semibold text-gray-700 mt-0.5">{formatRiyal(boq.unitCost)}</p>
             </div>
             <div>
               <p className="text-gray-400 uppercase tracking-wide">{t('committed')}</p>
@@ -136,9 +137,9 @@ export default function BoqItemRow({ boq, line, qtyError, currency, onToggle, on
             {lineQty > 0 && (
               <div className="mt-6 flex flex-col gap-0.5">
                 <p className="text-xs text-gray-400">{t('lineTotal')}</p>
-                <p className="text-base font-bold text-primary">{formatCurrency(lineTotal, currency)}</p>
+                <p className="text-base font-bold text-primary">{formatRiyal(lineTotal)}</p>
                 <p className="text-xs text-gray-400">
-                  <span dir="ltr">{lineQty} × {formatCurrency(boq.unitCost, currency)}</span>
+                  <span dir="ltr">{lineQty} × {formatRiyal(boq.unitCost)}</span>
                 </p>
               </div>
             )}

@@ -4,7 +4,7 @@ import { memo, useId } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { controlClass, labelClass } from '@/components/ui/kit';
-import { TASK_FIELD_HINT_KEYS, TASK_MONEY_FIELDS } from '@/constants/taskFieldHints';
+import { TASK_FIELD_HINT_KEYS } from '@/constants/taskFieldHints';
 import { CHROME, STATUS } from '@/theme/vizPalette';
 
 /**
@@ -12,14 +12,10 @@ import { CHROME, STATUS } from '@/theme/vizPalette';
  */
 function TaskFieldInput({ field, value, onChange, error = null, disabled = false, options = null }) {
   const t = useTranslations('tasks.form');
-  const tc = useTranslations('common');
   const id = useId();
   const errorId = `${id}-error`;
   const hintId = `${id}-hint`;
-  const hint = [
-    TASK_FIELD_HINT_KEYS.has(field.name) ? t(`hints.${field.name}`) : null,
-    TASK_MONEY_FIELDS.has(field.name) ? tc('amountsInUsd') : null,
-  ].filter(Boolean).join(' ') || null;
+  const hint = TASK_FIELD_HINT_KEYS.has(field.name) ? t(`hints.${field.name}`) : null;
   const describedBy = [hint && hintId, error && errorId].filter(Boolean).join(' ') || undefined;
   const common = {
     id,

@@ -30,6 +30,8 @@ import {
   createReassignTaskPayload,
   createApproveApiDomainPayload,
   createSetApiDomainEnabledPayload,
+  mapApiDomainUsage,
+  createDeleteApiDomainPayload,
 } from '@/models/workflow';
 import { mapConfigChange, mapCorrelationTrace } from '@/models/notification';
 
@@ -397,6 +399,23 @@ export const workflowRepository = {
    */
   async setApiDomainEnabled(args) {
     await domainsApi.post('/SetApiDomainEnabled', createSetApiDomainEnabledPayload(args));
+  },
+
+  /**
+   * @param {string} domainId
+   * @returns {Promise<Object>} the workflows that call the host, and whether it can be deleted now
+   */
+  async getWorkflowsUsingApiDomain(domainId) {
+    const data = await domainsApi.get('/GetWorkflowsUsingApiDomain', cleanParams({ DomainId: domainId }));
+    return mapApiDomainUsage(data);
+  },
+
+  /**
+   * @param {string} domainId
+   * @returns {Promise<void>}
+   */
+  async deleteApiDomain(domainId) {
+    await domainsApi.post('/DeleteApiDomain', createDeleteApiDomainPayload(domainId));
   },
 
   /**

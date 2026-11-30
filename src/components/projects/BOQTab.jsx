@@ -10,21 +10,26 @@ import { StatusBadge } from '@/components/common/Badge';
 import BOQItemHistoryModal from '@/components/boq/BOQItemHistoryModal';
 import TabToolbar from './TabToolbar';
 import { CHROME, SERIES_ROLE } from '@/theme/vizPalette';
-import { formatCurrency } from '@/utils/formatters';
+import { formatCurrencyAs } from '@/utils/formatters';
+import { dateExport, moneyAsExport } from '@/lib/excelExport';
+import { INVOICING_CURRENCY } from '@/constants/currencies';
+import { itemName } from '@/lib/itemName';
 import { useLocaleFormat } from '@/hooks/useLocaleFormat';
 import { useLookupLabel } from '@/hooks/useLookupLabel';
 import { usePermission } from '@/hooks/usePermission';
 import { ROUTES } from '@/constants/routes';
 
 function BOQTab({
-  projectCode, boqItems, currentBOQ, billingFrequenciesMap, boqItemStatusesMap, boqItemStatusColorsMap, currency,
+  projectCode, boqItems, currentBOQ, billingFrequenciesMap, boqItemStatusesMap, boqItemStatusColorsMap,
 }) {
+  const currency = INVOICING_CURRENCY;
   const t = useTranslations('boq');
+  const tx = useTranslations('table.export');
   const format = useLocaleFormat();
   const frequencyLabel = useLookupLabel('billingFrequency');
   const { can } = usePermission();
   const [historyItemId, setHistoryItemId] = useState(null);
-  const money = (v) => formatCurrency(v, currency);
+  const money = (v) => formatCurrencyAs(v, currency);
   const encoded = encodeURIComponent(projectCode);
 
   const totalCost = useMemo(() => boqItems.reduce((sum, i) => sum + (i.totalCost || 0), 0), [boqItems]);
@@ -57,9 +62,9 @@ function BOQTab({
             className="text-sm font-semibold leading-tight underline-offset-2 hover:underline"
             style={{ color: CHROME.textPrimary }}
           >
-            {val ?? '—'}
+            <span dir="auto">{itemName(val, row.arabicName)}</span>
           </Link>
-          {row.arabicName && (
+          {val && row.arabicName && (
             <p className="mt-0.5 truncate text-xs" dir="rtl" style={{ color: CHROME.textMuted }}>
               {row.arabicName}
             </p>
@@ -67,17 +72,20 @@ function BOQTab({
         </div>
       ),
     },
+    { key: 'arabicName', label: tx('arabicName'), exportOnly: true },
     { key: 'quantity', label: t('columns.qty'), align: 'center' },
     {
       key: 'unitCost',
       label: t('columns.unitCost'),
       align: 'right',
+      ...moneyAsExport(t('columns.unitCost'), currency),
       render: (val) => <span className="text-sm tabular-nums">{money(val)}</span>,
     },
     {
       key: 'totalCost',
       label: t('columns.totalCost'),
       align: 'right',
+      ...moneyAsExport(t('columns.totalCost'), currency),
       render: (val) => (
         <span className="text-sm font-semibold tabular-nums" style={{ color: CHROME.textPrimary }}>
           {money(val)}
@@ -89,6 +97,7 @@ function BOQTab({
       label: t('columns.status'),
       align: 'center',
       sortable: false,
+      exportValue: (val) => boqItemStatusesMap[val],
       render: (val) => (
         <StatusBadge status={boqItemStatusesMap[val] ?? '—'} colors={boqItemStatusColorsMap[val]} />
       ),
@@ -97,6 +106,7 @@ function BOQTab({
       key: 'baselineInvoicingDate',
       label: t('columns.baselineDate'),
       align: 'center',
+      ...dateExport,
       render: (val) => (
         <span className="text-sm" style={{ color: CHROME.textMuted }}>{format.date(val) || '—'}</span>
       ),
@@ -105,6 +115,7 @@ function BOQTab({
       key: 'expectedInvoicingDate',
       label: t('columns.expectedDate'),
       align: 'center',
+      ...dateExport,
       render: (val) => (
         <span className="text-sm" style={{ color: CHROME.textSecondary }}>{format.date(val) || '—'}</span>
       ),
@@ -113,6 +124,7 @@ function BOQTab({
       key: 'billingFrequencyId',
       label: t('columns.billing'),
       align: 'center',
+      exportValue: (val) => frequencyLabel(billingFrequenciesMap[val]),
       render: (val) => (
         <span className="text-sm" style={{ color: CHROME.textSecondary }}>
           {frequencyLabel(billingFrequenciesMap[val]) ?? '—'}
@@ -125,6 +137,7 @@ function BOQTab({
       align: 'center',
       sortable: false,
       resizable: false,
+      exportable: false,
       render: (_, row) => (
         <div onClick={(e) => e.stopPropagation()}>
           <Button
@@ -138,7 +151,7 @@ function BOQTab({
       ),
     },
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  ], [currency, boqItemStatusesMap, boqItemStatusColorsMap, billingFrequenciesMap, encoded, t, format, frequencyLabel]);
+  ], [currency, boqItemStatusesMap, boqItemStatusColorsMap, billingFrequenciesMap, encoded, t, tx, format, frequencyLabel]);
 
   const actions = currentBOQ?.id ? (
     <Link href={`/projects/${encoded}/boq`}>
@@ -165,6 +178,7 @@ function BOQTab({
         data={boqItems}
         rowKey="id"
         emptyMessage={t('tabEmpty')}
+        exportName={t('exportName', { code: projectCode })}
       />
     </div>
   );

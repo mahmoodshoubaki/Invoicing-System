@@ -17,9 +17,9 @@ import { useClaimLog } from './useClaimLog';
 import { useDeleteClaimAction } from './useDeleteClaimAction';
 
 /**
- * @param {{ invoiceId: string }} props
+ * @param {{ invoiceId: string, invoiceNumber?: string|null }} props
  */
-function ManualClaimCard({ invoiceId }) {
+function ManualClaimCard({ invoiceId, invoiceNumber }) {
   const t = useTranslations('claims.manual');
   const { can } = usePermission();
   const toast = useToast();
@@ -72,6 +72,7 @@ function ManualClaimCard({ invoiceId }) {
             canDelete={canDelete}
             onEdit={openEdit}
             onDelete={askDelete}
+            exportName={[t('title'), invoiceNumber].filter(Boolean).join(' ')}
           />
         )}
       </Card>

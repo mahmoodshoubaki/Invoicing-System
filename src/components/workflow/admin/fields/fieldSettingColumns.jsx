@@ -8,6 +8,8 @@ import { CHROME, STATUS } from '@/theme/vizPalette';
 import { withAlpha } from '@/utils/color';
 import { LABEL_MAX } from '@/lib/fieldSettingsDraft';
 
+const yesNo = (value) => (value ? 'Yes' : 'No');
+
 function Reason({ text }) {
   return <span className="text-[11px] leading-snug" style={{ color: CHROME.textMuted }}>{text}</span>;
 }
@@ -59,11 +61,15 @@ export function fieldSettingColumns({ canEdit, onEdit, changedNames, problemOf }
         );
       },
     },
+    { key: 'name', label: 'Field name', exportOnly: true },
+    { key: 'typeKey', label: 'Type', exportOnly: true },
+    { key: 'filterable', label: 'Searchable', exportOnly: true, exportValue: yesNo },
     {
       key: 'isOn',
       label: 'Shown',
       width: '12%',
       sortable: false,
+      exportValue: yesNo,
       render: (_, row) => (
         <Switch
           checked={row.isOn}
@@ -79,6 +85,7 @@ export function fieldSettingColumns({ canEdit, onEdit, changedNames, problemOf }
       label: 'A person',
       width: '20%',
       sortable: false,
+      exportValue: yesNo,
       render: (_, row) => (
         <div className="flex items-start gap-2">
           <input
@@ -99,6 +106,7 @@ export function fieldSettingColumns({ canEdit, onEdit, changedNames, problemOf }
       label: 'A task can fill it',
       width: '30%',
       sortable: false,
+      exportValue: yesNo,
       render: (_, row) => (
         <div className="flex items-start gap-2">
           <Switch

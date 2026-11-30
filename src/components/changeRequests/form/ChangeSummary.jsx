@@ -17,17 +17,18 @@ import {
   selectBillingFrequencies, selectChangeRequestProjectEffectsMap, selectChangeRequestTypesMap,
 } from '@/store/slices/lookupsSlice';
 import { CHROME, STATUS } from '@/theme/vizPalette';
-import { formatCurrency } from '@/utils';
+import { formatCurrency, formatCurrencyAs, formatRiyal } from '@/utils';
 import ChangeProblemsPanel from './ChangeProblemsPanel';
+import { itemName } from '@/lib/itemName';
 
 function ChangeLine({ label, from, to }) {
   const { rtl } = useLocaleFormat();
   return (
     <li className="text-xs" style={{ color: CHROME.textSecondary }}>
       <span style={{ color: CHROME.textMuted }}>{label}: </span>
-      <span className="line-through" style={{ color: CHROME.textMuted }}>{from || '—'}</span>
+      <bdi className="line-through" style={{ color: CHROME.textMuted }}>{from || '—'}</bdi>
       {rtl ? ' ← ' : ' → '}
-      <span className="font-medium" style={{ color: CHROME.textPrimary }}>{to || '—'}</span>
+      <bdi className="font-medium" style={{ color: CHROME.textPrimary }}>{to || '—'}</bdi>
     </li>
   );
 }
@@ -55,7 +56,8 @@ export default function ChangeSummary({ form, subProjects, boqItems }) {
   const over = totals.projectValue > 0 && totals.itemsTotal > totals.projectValue;
 
   const show = (key, value) => {
-    if (key === 'projectValue' || key === 'unitCost') return formatCurrency(Number(value) || 0, currency);
+    if (key === 'projectValue') return formatCurrency(Number(value) || 0, currency);
+    if (key === 'unitCost') return formatRiyal(Number(value) || 0);
     if (key.toLowerCase().includes('date')) return format.date(value);
     if (key === 'billingFrequencyId') {
       const name = frequencies.find((f) => String(f.id) === String(value))?.label;
@@ -69,7 +71,7 @@ export default function ChangeSummary({ form, subProjects, boqItems }) {
   const effectLine = form.projectEffectKey != null ? effectsMap[form.projectEffectKey]?.label ?? '' : '';
   const general = form.shownProblems.general;
   const itemNames = useMemo(
-    () => [...form.items.map((i) => i.name), ...form.newItems.map((i) => `${i.values.englishName.trim()} (new item)`)],
+    () => [...form.items.map((i) => i.name), ...form.newItems.map((i) => `${itemName(i.values.englishName, i.values.arabicName, '')} (new item)`)],
     [form.items, form.newItems]
   );
 
@@ -87,16 +89,17 @@ export default function ChangeSummary({ form, subProjects, boqItems }) {
       >
         <span>
           <span style={{ color: CHROME.textMuted }}>{t('itemsAddUp')} </span>
-          <strong style={{ color: CHROME.textPrimary }}>{formatCurrency(totals.itemsTotal, currency)}</strong>
+          <strong style={{ color: CHROME.textPrimary }}>{formatRiyal(totals.itemsTotal)}</strong>
         </span>
         <span>
           <span style={{ color: CHROME.textMuted }}>{t('projectValue')} </span>
-          <strong style={{ color: CHROME.textPrimary }}>{formatCurrency(totals.projectValue, currency)}</strong>
+          <strong dir="ltr" style={{ color: CHROME.textPrimary }}>{formatRiyal(totals.projectValue)}</strong>
+          <span style={{ color: CHROME.textMuted }}> (<span dir="ltr">{formatCurrencyAs(totals.projectValueUsd, 'USD')}</span>)</span>
         </span>
         <span style={{ color: over ? CHROME.textSecondary : STATUS.good }}>
           {over
-            ? t.rich('exceeds', { value: formatCurrency(totals.itemsTotal - totals.projectValue, currency), amount: (chunks) => <span dir="ltr">{chunks}</span> })
-            : t.rich('unallocated', { value: formatCurrency(totals.projectValue - totals.itemsTotal, currency), amount: (chunks) => <span dir="ltr">{chunks}</span> })}
+            ? t.rich('exceeds', { value: formatRiyal(totals.itemsTotal - totals.projectValue), amount: (chunks) => <span dir="ltr">{chunks}</span> })
+            : t.rich('unallocated', { value: formatRiyal(totals.projectValue - totals.itemsTotal), amount: (chunks) => <span dir="ltr">{chunks}</span> })}
         </span>
       </div>
 
@@ -141,8 +144,8 @@ export default function ChangeSummary({ form, subProjects, boqItems }) {
               <ul className="flex flex-col gap-0.5">
                 {form.newItems.map((item) => (
                   <li key={item.key} className="text-xs" style={{ color: CHROME.textSecondary }}>
-                    <span className="font-medium" style={{ color: CHROME.textPrimary }}>{item.values.englishName.trim() || t('newItem')}</span>
-                    {' · '}<span dir="ltr">{formatCurrency(newItemTotal(item.values), currency)}</span>
+                    <span className="font-medium" style={{ color: CHROME.textPrimary }}>{itemName(item.values.englishName, item.values.arabicName, t('newItem'))}</span>
+                    {' · '}<span dir="ltr">{formatRiyal(newItemTotal(item.values))}</span>
                     {' · '}{t('planCycles', { count: item.cycles.length })}
                   </li>
                 ))}

@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Globe } from 'lucide-react';
+import { Globe, Trash2 } from 'lucide-react';
 
 import Table from '@/components/common/Table';
 import Button from '@/components/common/Button';
 import { pageInfo } from '@/lib/pageInfo';
+import { dateExport } from '@/lib/excelExport';
 import { CHROME, STATUS } from '@/theme/vizPalette';
 import { withAlpha } from '@/utils/color';
 import { formatDate } from '@/utils/formatters';
@@ -14,6 +15,8 @@ import { useToast } from '@/hooks/useToast';
 import {
   fetchApiDomains, setApiDomainEnabled, selectApiDomains, selectApiDomainsLoading,
 } from '@/store/slices/workflowSlice';
+import RemoveDomainDialog from './RemoveDomainDialog';
+import { useRemoveDomain } from './useRemoveDomain';
 
 const PAGE_SIZE = 10;
 
@@ -26,19 +29,20 @@ export default function ApiDomainsTable({ canManage }) {
   const domains = useSelector(selectApiDomains);
   const loading = useSelector(selectApiDomainsLoading);
   const [page, setPage] = useState(1);
+  const removal = useRemoveDomain();
 
   useEffect(() => {
     dispatch(fetchApiDomains());
   }, [dispatch]);
 
-  const toggle = useCallback(async (domain) => {
-    const result = await dispatch(setApiDomainEnabled({ domainId: domain.id, isEnabled: !domain.isEnabled }));
+  const reenable = useCallback(async (domain) => {
+    const result = await dispatch(setApiDomainEnabled({ domainId: domain.id, isEnabled: true }));
     if (setApiDomainEnabled.rejected.match(result)) {
-      toast.error('Could not update this host', result.payload);
+      toast.error('Could not update this host', result.payload?.message);
       return;
     }
     dispatch(fetchApiDomains());
-    toast.success(domain.isEnabled ? 'Host withdrawn' : 'Host re-enabled', domain.host);
+    toast.success('Host re-enabled', domain.host);
   }, [dispatch, toast]);
 
   if (!loading && domains.length === 0) {
@@ -81,12 +85,14 @@ export default function ApiDomainsTable({ canManage }) {
       key: 'approvedOn',
       label: 'Approved',
       sortable: false,
+      ...dateExport,
       render: (approvedOn) => <span className="text-xs">{approvedOn ? formatDate(approvedOn) : '—'}</span>,
     },
     {
       key: 'isEnabled',
       label: 'Status',
       sortable: false,
+      exportValue: (isEnabled) => (isEnabled ? 'Allowed' : 'Withdrawn'),
       render: (isEnabled) => (
         <span
           className="rounded-full px-2 py-0.5 text-[11px] font-semibold"
@@ -106,23 +112,43 @@ export default function ApiDomainsTable({ canManage }) {
       sortable: false,
       resizable: false,
       align: 'right',
+      width: 160,
       render: (_, domain) => (
-        <Button size="sm" variant="outline" onClick={() => toggle(domain)}>
-          {domain.isEnabled ? 'Withdraw' : 'Re-enable'}
-        </Button>
+        <span className="inline-flex items-center gap-1 whitespace-nowrap">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => (domain.isEnabled ? removal.ask(domain, 'withdraw') : reenable(domain))}
+          >
+            {domain.isEnabled ? 'Withdraw' : 'Re-enable'}
+          </Button>
+          <Button
+            size="xs"
+            variant="ghost"
+            icon={Trash2}
+            onClick={() => removal.ask(domain, 'delete')}
+            title="Delete"
+            aria-label={`Delete ${domain.host}`}
+          />
+        </span>
       ),
     }] : []),
   ];
 
   return (
-    <Table
-      columns={columns}
-      data={rows}
-      rowKey="id"
-      isLoading={loading && domains.length === 0}
-      sortable={false}
-      compact
-      pagination={pagination}
-    />
+    <>
+      <Table
+        columns={columns}
+        data={rows}
+        rowKey="id"
+        isLoading={loading && domains.length === 0}
+        sortable={false}
+        compact
+        pagination={pagination}
+        exportName="Approved API hosts"
+        exportRows={domains}
+      />
+      <RemoveDomainDialog removal={removal} />
+    </>
   );
 }

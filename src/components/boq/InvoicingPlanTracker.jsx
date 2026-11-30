@@ -8,6 +8,8 @@ import { DatePicker } from '@/components/forms/FormField';
 import { StatusBadge } from '@/components/common/Badge';
 import VarianceBadge from '@/components/common/VarianceBadge';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
+import TableExportButton from '@/components/common/TableExportButton';
+import { dateExport } from '@/lib/excelExport';
 import { useLocaleFormat } from '@/hooks/useLocaleFormat';
 import { selectTrackerCycleStatusesMap, selectTrackerCycleStatusColorsMap } from '@/store/slices/lookupsSlice';
 import { TRACKER_CYCLE_STATUS_ID } from '@/constants/statuses';
@@ -53,10 +55,11 @@ function lastWorkingDayOnOrBefore(dateStr) {
  * @param {boolean} [props.ready]
  * @param {boolean} [props.disabled]
  * @param {string} [props.anchorDateLabel]
+ * @param {string} [props.exportName] shows the Excel button and names its file
  */
 export default function InvoicingPlanTracker({
   cycles, onChange, minDate, maxDate, loading = false, error = null, ready = false, disabled = false,
-  anchorDateLabel,
+  anchorDateLabel, exportName,
 }) {
   const t = useTranslations('tracker');
   const format = useLocaleFormat();
@@ -91,6 +94,19 @@ export default function InvoicingPlanTracker({
     ]));
   };
 
+  const varianceText = (days) => {
+    if (days == null) return null;
+    if (days === 0) return t('onTime');
+    return days > 0 ? t('daysLate', { count: days }) : t('daysEarly', { count: Math.abs(days) });
+  };
+
+  const exportColumns = [
+    { key: 'cycleNumber', label: t('cycle') },
+    { key: 'plannedDate', label: t('plannedDate'), ...dateExport },
+    { key: 'statusId', label: t('status'), exportValue: (_, cycle) => statusLabel(cycle) },
+    { key: 'varianceDays', label: t('variance'), exportValue: varianceText },
+  ];
+
   const lastCycle = cycles[cycles.length - 1];
   const canAddRow = cycles.length === 0 || Boolean(
     lastCycle?.plannedDate && (!effectiveMaxDate || lastCycle.plannedDate < effectiveMaxDate)
@@ -118,6 +134,11 @@ export default function InvoicingPlanTracker({
 
   return (
     <div>
+      {exportName && cycles.length > 0 && (
+        <div className="mb-2 flex justify-end">
+          <TableExportButton name={exportName} columns={exportColumns} rows={cycles} disabled={loading} />
+        </div>
+      )}
       <div className="relative">
         {loading && (
           <div className="absolute inset-0 z-10 bg-white/75 backdrop-blur-[1px] flex items-center justify-center rounded-xl">

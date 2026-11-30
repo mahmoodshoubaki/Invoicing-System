@@ -53,7 +53,6 @@ export function newItemTotal(values) {
 export function newItemProblems(draft, window, t, today = toISODate(new Date())) {
   const v = draft.values;
   const problems = {};
-  if (blank(v.englishName)) problems.englishName = t('englishRequired');
   if (blank(v.arabicName)) problems.arabicName = t('arabicRequired');
   if (!isNumber(v.quantity) || Number(v.quantity) <= 0) problems.quantity = t('quantityAboveZero');
   if (!isNumber(v.unitCost) || Number(v.unitCost) <= 0) problems.unitCost = t('unitCostAboveZero');
@@ -74,7 +73,7 @@ export function newItemProblems(draft, window, t, today = toISODate(new Date()))
 export function newItemPayload(draft) {
   const v = draft.values;
   return {
-    englishName: v.englishName.trim(),
+    englishName: v.englishName.trim() || null,
     arabicName: v.arabicName.trim(),
     quantity: Number(v.quantity),
     unitCost: Number(v.unitCost),

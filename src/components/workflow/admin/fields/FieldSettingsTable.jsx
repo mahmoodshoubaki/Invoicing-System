@@ -77,6 +77,8 @@ export default function FieldSettingsTable({ targetTypeKey, targetLabel, canEdit
           compact
           emptyMessage={page.query.trim() ? `No field matches “${page.query.trim()}”.` : 'This kind of thing has no fields.'}
           pagination={pageInfo(page.page, page.pageSize, page.total, page.setPage, page.setPageSize)}
+          exportName={`${targetLabel} fields`}
+          exportRows={page.fetchAll}
         />
       )}
     </div>

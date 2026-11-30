@@ -22,7 +22,7 @@ import { useInvoiceSources } from '@/components/invoices/new/useInvoiceSources';
 import ProjectNotReady from '@/components/projects/ProjectNotReady';
 import { useProjectReadiness } from '@/components/projects/useProjectReadiness';
 import { useNewInvoiceForm } from '@/components/invoices/new/useNewInvoiceForm';
-import { formatCurrency } from '@/utils/formatters';
+import { formatRiyal } from '@/utils/formatters';
 import { useToast } from '@/hooks/useToast';
 
 export default function NewInvoicePage() {
@@ -34,7 +34,7 @@ export default function NewInvoicePage() {
 
   const sources = useInvoiceSources(projectCode);
   const { project, boqItems, boqItemsLoading } = sources;
-  const invoice = useNewInvoiceForm({ projectCode, boqItems, projectFinancials: sources.projectFinancials });
+  const invoice = useNewInvoiceForm({ projectCode, boqItems });
   const readiness = useProjectReadiness(projectCode);
   const projectHref = `/projects/${encodeURIComponent(projectCode)}`;
 
@@ -54,7 +54,7 @@ export default function NewInvoicePage() {
           onClose={invoice.closeConfirm}
           onConfirm={invoice.handleConfirmSubmit}
           title={t('submitTitle')}
-          message={t.rich('submitMessage', { value: formatCurrency(invoice.grandTotal, currency), amount: (chunks) => <span dir="ltr">{chunks}</span> })}
+          message={t.rich('submitMessage', { value: formatRiyal(invoice.grandTotal), amount: (chunks) => <span dir="ltr">{chunks}</span> })}
           confirmLabel={t('submitRequestConfirm')}
           confirmVariant="primary"
           loading={invoice.saving}
@@ -92,7 +92,7 @@ export default function NewInvoicePage() {
             currency={currency}
           />
 
-          {readiness.ready && <BoqItemPicker boqItems={boqItems} loading={boqItemsLoading} currency={currency} invoice={invoice} />}
+          {readiness.ready && <BoqItemPicker boqItems={boqItems} loading={boqItemsLoading} invoice={invoice} />}
 
           {readiness.ready && !boqItemsLoading && boqItems.length > 0 && (
             <>

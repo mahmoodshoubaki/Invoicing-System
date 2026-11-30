@@ -20,7 +20,9 @@ import InvoicingPlanTracker from '@/components/boq/InvoicingPlanTracker';
 import BOQItemHistoryModal from '@/components/boq/BOQItemHistoryModal';
 import BoqItemStepper from '@/components/boq/BoqItemStepper';
 import BoqItemTaskPanel from '@/components/boq/BoqItemTaskPanel';
-import { formatCurrency } from '@/utils';
+import { formatCurrencyAs } from '@/utils';
+import { INVOICING_CURRENCY } from '@/constants/currencies';
+import { itemName } from '@/lib/itemName';
 import { useLocaleFormat } from '@/hooks/useLocaleFormat';
 import { useLookupLabel } from '@/hooks/useLookupLabel';
 import { usePermission } from '@/hooks/usePermission';
@@ -63,7 +65,7 @@ export default function ViewBOQItemPage() {
   const boqLoading = useSelector(selectBOQLoading);
   const subProjects = useSelector(selectSubProjects);
   const subProjectsLoading = useSelector(selectSubProjectsLoading);
-  const currency = useSelector((s) => s.ui.currency);
+  const currency = INVOICING_CURRENCY;
   const trackerCyclesLoading = useSelector(selectTrackerCyclesLoading);
   const billingFrequenciesMap = useSelector(selectBillingFrequenciesMap);
   const boqStatusesMap = useSelector(selectBoqItemStatusesMap);
@@ -129,7 +131,7 @@ export default function ViewBOQItemPage() {
       <SubPageHeader
         eyebrow={t('eyebrow')}
         title={t('item.title')}
-        subtitle={item.englishName ?? currentProject?.contractName ?? projectCode}
+        subtitle={itemName(item.englishName, item.arabicName, currentProject?.contractName ?? projectCode)}
         icon={FileText}
         breadcrumbs={[
           { label: th('home'), href: '/' },
@@ -175,8 +177,8 @@ export default function ViewBOQItemPage() {
             <InfoRow label={t('item.billingFrequency')} value={frequencyLabel(billingFrequenciesMap[item.billingFrequencyId])} />
             <InfoRow label={t('item.submittedBy')} value={item.submittedByName} />
             <InfoRow label={t('item.quantity')} value={item.quantity} />
-            <InfoRow label={t('item.unitCostIn', { currency })} value={formatCurrency(item.unitCost, currency)} />
-            <InfoRow label={t('item.totalCost')} value={formatCurrency(item.totalCost, currency)} />
+            <InfoRow label={t('item.unitCostIn', { currency })} value={formatCurrencyAs(item.unitCost, currency)} />
+            <InfoRow label={t('item.totalCost')} value={formatCurrencyAs(item.totalCost, currency)} />
             <InfoRow label={t('item.baselineInvoicing')} value={format.date(item.baselineInvoicingDate)} />
             <InfoRow label={t('item.updatedInvoicing')} value={format.date(item.expectedInvoicingDate)} />
             <InfoRow
@@ -207,6 +209,7 @@ export default function ViewBOQItemPage() {
             ready={cycles.length > 0}
             disabled
             anchorDateLabel={t('item.anchorExpected')}
+            exportName={[t('item.planTitle'), itemName(item.englishName, item.arabicName, '')].filter(Boolean).join(' ')}
           />
         </FormSection>
 

@@ -1,3 +1,5 @@
+import { amountOf } from '@/models/money';
+
 /**
  * @param {object} raw
  * @returns {object}
@@ -11,8 +13,8 @@ export function createFinancialClaim(raw) {
     statusId:                raw.statusId ?? null,
     status:                  raw.status ?? null,
     agencyName:              raw.agencyName ?? null,
-    amountInRiyal:           raw.amountInRiyal ?? null,
-    amountInDollars:           raw.amountInDollars ?? null,
+    amountInRiyal:           amountOf(raw.amountInRiyal) ?? null,
+    amountInDollars:         amountOf(raw.amountInDollars) ?? null,
   };
 }
 

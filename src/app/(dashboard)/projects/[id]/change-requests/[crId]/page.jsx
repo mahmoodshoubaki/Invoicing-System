@@ -130,14 +130,14 @@ export default function ChangeRequestPage() {
           
           <ChangeRequestOverview changeRequest={cr} />
           <div>
-            <FieldChangesTable changes={cr.fieldChanges} />
+            <FieldChangesTable changes={cr.fieldChanges} exportFor={cr.number} />
           </div>
           {cr.cycleChanges.length > 0 && (
             <div>
-              <CycleChangesTable changes={cr.cycleChanges} />
+              <CycleChangesTable changes={cr.cycleChanges} exportFor={cr.number} />
             </div>
           )}
-          {cr.newItems.length > 0 && <NewItemsTable items={cr.newItems} projectCode={projectCode} />}
+          {cr.newItems.length > 0 && <NewItemsTable items={cr.newItems} projectCode={projectCode} exportFor={cr.number} />}
           <div className="flex flex-col gap-3 rounded-xl border border-gray-100 bg-white p-5">
             <p className="text-sm font-semibold" style={{ color: CHROME.textPrimary }}>{t('files')}</p>
             <AttachmentList

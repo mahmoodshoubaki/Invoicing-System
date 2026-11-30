@@ -16,7 +16,8 @@
     "copyReference": "نسخ المرجع",
     "seeWhatHappened": "عرض ما حدث",
     "total": "الإجمالي",
-    "amountsInUsd": "تُدخَل المبالغ بالدولار الأمريكي (USD)."
+    "amountsInUsd": "تُدخَل المبالغ بالدولار الأمريكي (USD).",
+    "amountsInSar": "تُدخَل المبالغ بالريال السعودي (SAR)."
   },
   "files": {
     "empty": "لا توجد ملفات.",
@@ -51,7 +52,29 @@
     "showing": "عرض {from}–{to} من {count, plural, one {سجل واحد} two {سجلين} few {{total} سجلات} many {{total} سجلًا} other {{total} سجل}}",
     "rowsPerPage": "عدد الصفوف في الصفحة",
     "previousPage": "الصفحة السابقة",
-    "nextPage": "الصفحة التالية"
+    "nextPage": "الصفحة التالية",
+    "exportExcel": "تصدير إلى Excel",
+    "exporting": "جارٍ التصدير…",
+    "exportFailed": "تعذّر تصدير الجدول",
+    "export": {
+      "arabicName": "الاسم بالعربية",
+      "projectCode": "رمز المشروع",
+      "projectName": "اسم المشروع",
+      "contractNumber": "رقم العقد",
+      "epmName": "الاسم في EPM",
+      "focusName": "الاسم في Focus",
+      "status": "الحالة",
+      "workflow": "سير العمل",
+      "stage": "المرحلة",
+      "requestType": "نوع الطلب",
+      "notes": "ملاحظات",
+      "deleted": "محذوف",
+      "yes": "نعم",
+      "recordType": "نوع السجل",
+      "addedOn": "تاريخ الإضافة",
+      "updatedOn": "تاريخ التحديث",
+      "waitingOn": "بانتظار"
+    }
   },
   "datePicker": {
     "placeholder": "يوم/شهر/سنة",
@@ -187,7 +210,7 @@
     "notAvailable": "غير متاح بعد — لا توجد واجهة لهذا في الخادم حتى الآن.",
     "tiles": {
       "collectedIn": "المحصّل في {year}",
-      "collectedNote": "يشمل الدفعات الجزئية · منذ 1 يناير",
+      "collectedNote": "منذ 1 يناير",
       "noInvoiceAccess": "لا توجد صلاحية على الفواتير",
       "delayedCycles": "دورات جداول الكميات المتأخرة",
       "behindPlan": "متأخرة عن الخطة",
@@ -223,6 +246,7 @@
       "loading": "جارٍ تحميل الأشهر…",
       "forbidden": "ليست لديك صلاحية على أرقام المشاريع.",
       "note": "تشمل إيرادات كل شهر إجمالي التراخيص والخدمات اللوجستية والمقاولين من الباطن والتدريب.",
+    "inSar": "المبالغ بالريال السعودي، والإيرادات محوّلة من الدولار الأمريكي بسعر {rate} ريال للدولار.",
       "revenue": "الإيرادات",
       "invoiced": "مرسل للعميل",
       "collected": "المحصّل",
@@ -474,6 +498,7 @@
     "eyebrow": "جدول الكميات",
     "breadcrumb": "جدول الكميات",
     "breadcrumbItem": "البند",
+    "exportName": "جدول الكميات {code}",
     "projectCode": "رمز المشروع <code>{value}</code>",
     "fraction": "{done} من {total}",
     "stats": {
@@ -1164,7 +1189,8 @@
       "amount": "المبلغ",
       "collectedDate": "تاريخ التحصيل",
       "recordedOn": "تاريخ التسجيل",
-      "title": "الدفعات ({count})"
+      "title": "الدفعات ({count})",
+      "exportName": "الدفعات {number}"
     },
     "picker": {
       "title": "بنود جدول الكميات",

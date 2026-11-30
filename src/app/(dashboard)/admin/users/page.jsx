@@ -149,7 +149,7 @@ export default function UsersPage() {
   const columns = [
     {
       key: 'username',
-      label: 'Name',
+      label: 'Username',
       render: (val, row) => (
         <div>
           <p className="font-medium text-gray-800">{val}</p>
@@ -157,9 +157,10 @@ export default function UsersPage() {
         </div>
       ),
     },
+    { key: 'email', label: 'Email', exportOnly: true },
     {
       key: 'displayName',
-      label: 'Username',
+      label: 'Name',
       render: (val) => (
         <span className="font-mono text-xs bg-gray-100 px-2 py-1 rounded-md text-gray-600">{val}</span>
       ),
@@ -168,6 +169,7 @@ export default function UsersPage() {
       key: 'roleIds',
       label: 'Roles',
       sortable: false,
+      exportValue: (val) => val.map((id) => roleNameById[id] ?? id).join(', '),
       render: (val) => (
         <div className="flex flex-wrap gap-1">
           {val.map((id) => (
@@ -181,6 +183,7 @@ export default function UsersPage() {
     {
       key: 'isActive',
       label: 'Status',
+      exportValue: (val) => (val ? 'Active' : 'Inactive'),
       render: (val, row) => (
         <button
           onClick={(e) => { e.stopPropagation(); handleToggleStatus(row); }}
@@ -195,6 +198,7 @@ export default function UsersPage() {
       key: 'actions',
       label: 'Actions',
       sortable: false,
+      exportable: false,
       render: (_, row) => (
         <Button variant="ghost" size="xs" icon={Edit2} onClick={(e) => { e.stopPropagation(); openEdit(row); }}>
           Edit Roles
@@ -284,6 +288,7 @@ export default function UsersPage() {
         rowKey="email"
         isLoading={usersLoading || rolesLoading}
         emptyMessage="No users match your search"
+        exportName="Users"
       />
 
       <AddUserModal

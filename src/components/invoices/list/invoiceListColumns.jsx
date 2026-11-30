@@ -4,21 +4,36 @@ import { CheckCircle2, Eye } from 'lucide-react';
 import Button from '@/components/common/Button';
 import { StatusBadge } from '@/components/common/Badge';
 import { ROUTES } from '@/constants/routes';
+import { dateTimeExport, excelAmount, moneyAsExport } from '@/lib/excelExport';
+import { INVOICING_CURRENCY } from '@/constants/currencies';
 import { isPartiallyCollected } from '@/lib/markCollectedForm';
+import { collectedSoFar, hasCollection } from '@/models/invoice';
 import { CHROME } from '@/theme/vizPalette';
-import { formatCurrency } from '@/utils/formatters';
+import { formatRiyal } from '@/utils/formatters';
 import CollectedAmountCell from './CollectedAmountCell';
 
 export const invoiceHref = (row) => `${ROUTES.INVOICE_DETAIL(row.id)}?projectCode=${encodeURIComponent(row.projectCode ?? '')}`;
 
 /**
- * @param {{ currency: string, statusesMap: Object, colorsMap: Object, canMarkCollected?: boolean, onMarkCollected?: (row: Object) => void, t: Function, format: Object }} lookups
+ * @param {string} label
+ * @returns {Object} export props for a column that shows CollectedAmountCell
  */
-export function invoiceListColumns({ currency, statusesMap, colorsMap, canMarkCollected = false, onMarkCollected, t, format }) {
+export function collectedExport(label) {
+  return {
+    ...moneyAsExport(label, INVOICING_CURRENCY),
+    exportValue: (_, row) => (hasCollection(row) ? excelAmount(collectedSoFar(row)) : null),
+  };
+}
+
+/**
+ * @param {{ statusesMap: Object, colorsMap: Object, canMarkCollected?: boolean, onMarkCollected?: (row: Object) => void, t: Function, format: Object }} lookups
+ */
+export function invoiceListColumns({ statusesMap, colorsMap, canMarkCollected = false, onMarkCollected, t, format }) {
   return [
     {
       key: 'invoiceNumber',
       label: t('columns.invoiceNumber'),
+      exportValue: (val) => val || t('pendingNumber'),
       render: (val) => (
         <span dir="auto" className="font-mono text-xs font-semibold" style={{ color: CHROME.textPrimary }}>{val || t('pendingNumber')}</span>
       ),
@@ -41,19 +56,22 @@ export function invoiceListColumns({ currency, statusesMap, colorsMap, canMarkCo
       key: 'totalAmount',
       label: t('columns.amount'),
       align: 'right',
+      ...moneyAsExport(t('columns.amount'), INVOICING_CURRENCY),
       render: (val) => (
-        <span className="text-sm font-semibold tabular-nums" style={{ color: CHROME.textPrimary }}>{formatCurrency(val, currency)}</span>
+        <span className="text-sm font-semibold tabular-nums" style={{ color: CHROME.textPrimary }}>{formatRiyal(val)}</span>
       ),
     },
     {
       key: 'collectedAmount',
       label: t('columns.collected'),
       align: 'right',
-      render: (_, row) => <CollectedAmountCell invoice={row} currency={currency} />,
+      ...collectedExport(t('columns.collected')),
+      render: (_, row) => <CollectedAmountCell invoice={row} />,
     },
     {
       key: 'statusId',
       label: t('columns.status'),
+      exportValue: (val) => statusesMap[val],
       render: (val) => <StatusBadge status={statusesMap[val] ?? '—'} colors={colorsMap[val]} />,
     },
     {
@@ -64,6 +82,7 @@ export function invoiceListColumns({ currency, statusesMap, colorsMap, canMarkCo
     {
       key: 'submissionDate',
       label: t('columns.submitted'),
+      ...dateTimeExport,
       render: (val) => <span className="text-sm" style={{ color: CHROME.textMuted }}>{format.dateTime(val) || '—'}</span>,
     },
     {

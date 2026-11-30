@@ -19,12 +19,13 @@ import { pageInfo } from '@/lib/pageInfo';
 export default function SlaViolationsPage() {
   const t = useTranslations('dashboard');
   const tn = useTranslations('nav');
+  const tx = useTranslations('table.export');
   const format = useLocaleFormat();
   const router = useRouter();
   const [projectStatus, setProjectStatus] = useUrlParam('projectStatus');
   const statuses = useProjectStatuses();
   const list = useSlaViolationsPage(projectStatus);
-  const columns = useMemo(() => slaViolationColumns(t, format), [t, format]);
+  const columns = useMemo(() => slaViolationColumns(t, format, tx), [t, format, tx]);
   const firstLoad = list.loading && list.total === 0;
 
   return (
@@ -48,6 +49,8 @@ export default function SlaViolationsPage() {
           sortable={false}
           emptyMessage={t('sla.pageEmpty')}
           pagination={pageInfo(list.page, list.pageSize, list.total, list.setPage, list.setPageSize)}
+          exportName={t('sla.pageTitle')}
+          exportRows={list.fetchAll}
         />
       )}
     </div>

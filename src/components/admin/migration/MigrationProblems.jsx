@@ -11,7 +11,7 @@ const PAGE_SIZE = 25;
 const NO_SHEET = 'Files';
 
 const COLUMNS = [
-  { key: 'sheet', label: 'Sheet', render: (sheet) => <span className="text-xs">{sheet ?? NO_SHEET}</span> },
+  { key: 'sheet', label: 'Sheet', exportValue: (sheet) => sheet ?? NO_SHEET, render: (sheet) => <span className="text-xs">{sheet ?? NO_SHEET}</span> },
   { key: 'row', label: 'Row', align: 'right', render: (row) => <span className="font-mono text-xs tabular-nums">{row ?? '—'}</span> },
   { key: 'path', label: 'File', render: (path) => <span className="break-all font-mono text-[11px]">{path ?? '—'}</span> },
   { key: 'message', label: 'Problem', render: (message) => <span className="text-xs">{message}</span> },
@@ -52,6 +52,8 @@ export default function MigrationProblems({ problems }) {
         sortable={false}
         compact
         pagination={pageInfo(current, PAGE_SIZE, shown.length, setPage)}
+        exportName={sheet ? `Migration problems - ${sheet}` : 'Migration problems'}
+        exportRows={shown}
       />
     </div>
   );

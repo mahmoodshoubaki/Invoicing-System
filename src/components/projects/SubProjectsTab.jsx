@@ -9,9 +9,12 @@ import TabToolbar from './TabToolbar';
 import { CHROME, SERIES_ROLE } from '@/theme/vizPalette';
 import { useProjectStatusLabel } from '@/hooks/useProjectStatusLabel';
 import { formatCurrency } from '@/utils/formatters';
+import { moneyExport, textExport } from '@/lib/excelExport';
 
-function SubProjectsTab({ subProjects, subProjectsLoading, currency }) {
+function SubProjectsTab({ projectCode, subProjects, subProjectsLoading, currency }) {
   const t = useTranslations('projects.subProjects');
+  const tTabs = useTranslations('projects.tabs');
+  const tx = useTranslations('table.export');
   const statusLabel = useProjectStatusLabel();
   const money = (v) => formatCurrency(v, currency);
 
@@ -52,6 +55,8 @@ function SubProjectsTab({ subProjects, subProjectsLoading, currency }) {
         </div>
       ),
     },
+    { key: 'projectCode', label: tx('projectCode'), exportOnly: true },
+    { key: 'projectNameFocus', label: tx('focusName'), exportOnly: true },
     {
       key: 'contractName',
       label: t('columns.contractName'),
@@ -66,13 +71,15 @@ function SubProjectsTab({ subProjects, subProjectsLoading, currency }) {
         </div>
       ),
     },
+    { key: 'contractNumber', label: tx('contractNumber'), exportOnly: true, ...textExport },
     { key: 'clientName', label: t('columns.client') },
-    { key: 'poNumber', label: t('columns.poNumber'), render: (val) => (val ? <span dir="ltr">{val}</span> : '—') },
+    { key: 'poNumber', label: t('columns.poNumber'), ...textExport, render: (val) => (val ? <span dir="ltr">{val}</span> : '—') },
     { key: 'invoicingPlatform', label: t('columns.invoicingPlatform') },
     {
       key: 'projectValue',
       label: t('columns.projectValue'),
       align: 'right',
+      ...moneyExport(t('columns.projectValue'), currency),
       render: (val) => (
         <span className="text-sm font-semibold tabular-nums" style={{ color: CHROME.textPrimary }}>
           {money(val)}
@@ -83,10 +90,11 @@ function SubProjectsTab({ subProjects, subProjectsLoading, currency }) {
       key: 'status',
       label: t('columns.status'),
       sortable: false,
+      exportValue: (val) => statusLabel(val),
       render: (val) => <StatusBadge status={val} label={statusLabel(val)} />,
     },
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  ], [currency, t, statusLabel]);
+  ], [currency, t, tx, statusLabel]);
 
   return (
     <div>
@@ -97,6 +105,7 @@ function SubProjectsTab({ subProjects, subProjectsLoading, currency }) {
         isLoading={subProjectsLoading}
         rowKey="projectCode"
         emptyMessage={t('empty')}
+        exportName={`${tTabs('subProjects')} ${projectCode ?? ''}`.trim()}
       />
     </div>
   );

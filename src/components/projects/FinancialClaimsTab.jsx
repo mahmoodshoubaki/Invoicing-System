@@ -11,6 +11,7 @@ import ClaimHistoryModal from '@/components/invoices/claims/ClaimHistoryModal';
 import TabToolbar from './TabToolbar';
 import { CHROME, SERIES_ROLE } from '@/theme/vizPalette';
 import { pageInfo } from '@/lib/pageInfo';
+import { dateExport, EXCEL_FORMATS, textExport } from '@/lib/excelExport';
 import { formatCurrencyAs } from '@/utils/formatters';
 
 const PAGE_SIZE = 10;
@@ -20,6 +21,7 @@ const claimColumns = (t, format) => [
   {
     key: 'referenceNumber',
     label: t('columns.reference'),
+    ...textExport,
     render: (value) => (
       <span dir="ltr" className="font-mono text-sm font-semibold" style={{ color: CHROME.textPrimary }}>{value ?? '—'}</span>
     ),
@@ -27,6 +29,7 @@ const claimColumns = (t, format) => [
   {
     key: 'dateView',
     label: t('columns.date'),
+    ...dateExport,
     render: (value) => <span className="text-sm tabular-nums">{format.date(value) || '—'}</span>,
   },
   {
@@ -38,6 +41,7 @@ const claimColumns = (t, format) => [
     key: 'amountInRiyal',
     label: t('columns.riyal'),
     align: 'right',
+    exportFormat: EXCEL_FORMATS.money,
     render: (value) => (
       <span className="text-sm font-semibold tabular-nums" style={{ color: CHROME.textPrimary }}>
         {formatCurrencyAs(value, 'SAR')}
@@ -48,6 +52,7 @@ const claimColumns = (t, format) => [
     key: 'amountInDollars',
     label: t('columns.dollars'),
     align: 'right',
+    exportFormat: EXCEL_FORMATS.money,
     render: (value) => (
       <span className="text-sm font-semibold tabular-nums" style={{ color: CHROME.textPrimary }}>
         {formatCurrencyAs(value, 'USD')}
@@ -60,8 +65,9 @@ const claimColumns = (t, format) => [
  * Shown only for projects on an Etimad contract.
  * @param {{ data: { isEtimadContract: boolean, contractNumber: number|null, claims: object[] }|null, loading: boolean, error: Error|null, onRetry: () => void }} props
  */
-function FinancialClaimsTab({ data, loading, error, onRetry }) {
+function FinancialClaimsTab({ projectCode, data, loading, error, onRetry }) {
   const t = useTranslations('claims.tab');
+  const tTabs = useTranslations('projects.tabs');
   const format = useLocaleFormat();
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState({ col: 'dateView', dir: 'desc' });
@@ -139,6 +145,8 @@ function FinancialClaimsTab({ data, loading, error, onRetry }) {
         onSortChange={(next) => { setSort(next); setPage(1); }}
         pagination={pagination}
         emptyMessage={t('empty')}
+        exportName={`${tTabs('financialClaims')} ${projectCode ?? ''}`.trim()}
+        exportRows={sorted}
       />
     </div>
   );

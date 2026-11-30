@@ -9,6 +9,7 @@ import ErrorNote from '@/components/ui/ErrorNote';
 import { revealItem } from '@/components/motion/Reveal';
 import { monthLabel } from '@/models/dashboard';
 import { CHROME } from '@/theme/vizPalette';
+import { USD_TO_SAR_RATE } from '@/constants/appConfig';
 import NotAvailable from './NotAvailable';
 
 /**
@@ -38,7 +39,7 @@ export default function TrendCard({ source, months, periodLabel, className = '' 
       {source.status === 'ready' && (
         <>
           <RevenueAreaChart data={data} />
-          <p className="mt-3 text-[11px]" style={{ color: CHROME.textMuted }}>{t('note')}</p>
+          <p className="mt-3 text-[11px]" style={{ color: CHROME.textMuted }}>{t('note')} {t('inSar', { rate: USD_TO_SAR_RATE })}</p>
         </>
       )}
     </motion.section>

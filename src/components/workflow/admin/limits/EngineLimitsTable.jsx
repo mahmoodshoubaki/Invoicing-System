@@ -63,6 +63,8 @@ export default function EngineLimitsTable({ canEdit }) {
       sortable: false,
       render: (_, setting) => <SettingName setting={setting} retired={setting.isKnown === false} />,
     },
+    { key: 'description', label: 'Description', exportOnly: true },
+    { key: 'isKnown', label: 'In use', exportOnly: true, exportValue: (isKnown) => (isKnown === false ? 'Not used' : 'Yes') },
     {
       key: 'value',
       label: 'Value',
@@ -90,6 +92,8 @@ export default function EngineLimitsTable({ canEdit }) {
       compact
       emptyMessage="No limits returned."
       pagination={pagination}
+      exportName="Engine limits"
+      exportRows={settings}
     />
   );
 }

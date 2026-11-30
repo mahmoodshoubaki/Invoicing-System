@@ -1,9 +1,10 @@
 'use client';
 
-import { memo, useLayoutEffect, useRef, useState } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import TablePagination from './TablePagination';
+import TableExportButton from './TableExportButton';
 
 const MIN_COL_WIDTH = 60;
 
@@ -30,7 +31,7 @@ function SortIcon({ direction }) {
 }
 
 function Table({
-  columns,
+  columns: allColumns,
   data,
   isLoading = false,
   emptyMessage,
@@ -43,8 +44,11 @@ function Table({
   resizable = true,
   sort: sortProp,
   onSortChange,
+  exportName,
+  exportRows,
 }) {
   const t = useTranslations('table');
+  const columns = useMemo(() => allColumns.filter((col) => !col.exportOnly), [allColumns]);
   const [internalSort, setSort] = useState({ col: null, dir: 'asc' });
 
   const controlled = typeof onSortChange === 'function';
@@ -60,7 +64,8 @@ function Table({
     const initial = {};
     columns.forEach((col) => {
       const el = thRefs.current[col.key];
-      if (el) initial[col.key] = el.offsetWidth;
+      // offsetWidth rounds half up, so the columns can add up to 1px more than the table and make it scroll.
+      if (el) initial[col.key] = Math.floor(el.getBoundingClientRect().width);
     });
     if (Object.keys(initial).length === columns.length) {
       setColWidths((prev) => ({ ...initial, ...prev }));
@@ -119,6 +124,16 @@ function Table({
 
   return (
     <div className="flex flex-col gap-0">
+      {exportName && (
+        <div className="mb-2 flex justify-end">
+          <TableExportButton
+            name={exportName}
+            columns={allColumns}
+            rows={exportRows ?? sortedData}
+            disabled={isLoading || sortedData.length === 0}
+          />
+        </div>
+      )}
       <div className={`overflow-x-auto rounded-xl border border-gray-100 ${stickyHeader ? 'max-h-[600px]' : ''}`}>
         <table
           className="w-full text-sm border-collapse"

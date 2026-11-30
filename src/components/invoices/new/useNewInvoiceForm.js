@@ -15,9 +15,9 @@ const INITIAL_FORM = {
 };
 
 /**
- * @param {{ projectCode: string, boqItems: Array, projectFinancials: Object }} options
+ * @param {{ projectCode: string, boqItems: Array }} options
  */
-export function useNewInvoiceForm({ projectCode, boqItems, projectFinancials }) {
+export function useNewInvoiceForm({ projectCode, boqItems }) {
   const router = useRouter();
   const t = useTranslations('invoices.form');
   const dispatch = useDispatch();
@@ -115,8 +115,6 @@ export function useNewInvoiceForm({ projectCode, boqItems, projectFinancials }) 
 
       await dispatch(createInvoice({
         projectCode,
-        wip: projectFinancials.wip,
-        revenue: projectFinancials.totalRevenue,
         lines,
         attachments,
       })).unwrap();

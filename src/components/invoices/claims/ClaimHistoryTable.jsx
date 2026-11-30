@@ -4,6 +4,7 @@ import { memo, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { useLocaleFormat } from '@/hooks/useLocaleFormat';
 import Table from '@/components/common/Table';
+import { dateTimeExport } from '@/lib/excelExport';
 
 const text = (value) => (value ? <span dir="auto">{value}</span> : '—');
 
@@ -15,6 +16,7 @@ const historyColumns = (t, format) => [
   {
     key: 'actionDate',
     label: t('date'),
+    ...dateTimeExport,
     render: (value) => <span className="whitespace-nowrap tabular-nums">{format.dateTime(value) || '—'}</span>,
   },
   {
@@ -25,9 +27,9 @@ const historyColumns = (t, format) => [
 ];
 
 /**
- * @param {{ history: object[] }} props
+ * @param {{ history: object[], reference?: number }} props
  */
-function ClaimHistoryTable({ history }) {
+function ClaimHistoryTable({ history, reference }) {
   const t = useTranslations('claims.history');
   const format = useLocaleFormat();
   const rows = useMemo(() => history.map((action, index) => ({ ...action, key: index })), [history]);
@@ -42,6 +44,7 @@ function ClaimHistoryTable({ history }) {
       resizable={true}
       compact
       emptyMessage={t('empty')}
+      exportName={t('modalTitle', { reference: reference ?? '' })}
     />
   );
 }

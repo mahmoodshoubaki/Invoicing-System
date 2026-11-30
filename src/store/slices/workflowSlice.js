@@ -164,6 +164,15 @@ export const approveApiDomain = createAsyncThunk(
   }
 );
 
+function domainRefusal(err, fallback) {
+  return {
+    message: err.message || fallback,
+    status: err.status ?? null,
+    code: err.code ?? null,
+    body: err.body ?? null,
+  };
+}
+
 export const setApiDomainEnabled = createAsyncThunk(
   'workflow/setApiDomainEnabled',
   async (args, { rejectWithValue }) => {
@@ -171,7 +180,19 @@ export const setApiDomainEnabled = createAsyncThunk(
       await workflowRepository.setApiDomainEnabled(args);
       return args;
     } catch (err) {
-      return rejectWithValue(err.message || 'Failed to update this host.');
+      return rejectWithValue(domainRefusal(err, 'Failed to update this host.'));
+    }
+  }
+);
+
+export const deleteApiDomain = createAsyncThunk(
+  'workflow/deleteApiDomain',
+  async (domainId, { rejectWithValue }) => {
+    try {
+      await workflowRepository.deleteApiDomain(domainId);
+      return domainId;
+    } catch (err) {
+      return rejectWithValue(domainRefusal(err, 'Failed to delete this host.'));
     }
   }
 );
@@ -381,6 +402,10 @@ const workflowSlice = createSlice({
     builder.addCase(setApiDomainEnabled.fulfilled, (state, action) => {
       const row = state.apiDomains.find((d) => d.id === action.payload.domainId);
       if (row) row.isEnabled = action.payload.isEnabled;
+    });
+
+    builder.addCase(deleteApiDomain.fulfilled, (state, action) => {
+      state.apiDomains = state.apiDomains.filter((d) => d.id !== action.payload);
     });
   },
 });

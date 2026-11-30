@@ -1,3 +1,5 @@
+import { itemName } from '@/lib/itemName';
+
 const day = (value) => (value ? String(value).slice(0, 10) : '');
 
 export const ITEM_FIELDS = [
@@ -41,7 +43,7 @@ export function itemDraftFrom(item, cycles) {
   const plan = toPlanCycles(cycles);
   return {
     itemId: item.id,
-    name: item.englishName ?? `Item ${item.id}`,
+    name: itemName(item.englishName, item.arabicName, `Item ${item.id}`),
     baselineInvoicingDate: day(item.baselineInvoicingDate),
     original: values,
     values,

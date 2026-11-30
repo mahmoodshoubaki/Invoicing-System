@@ -14,6 +14,7 @@ import { groupProblems } from '@/lib/changeRequest/problemText';
 import { useNewItems } from './useNewItems';
 import { useRequestFiles } from './useRequestFiles';
 import { selectChangeRequestTypes } from '@/store/slices/lookupsSlice';
+import { itemName } from '@/lib/itemName';
 
 const NO_SERVER_ERRORS = {
   reasons: null, typeKeys: null, otherTypeText: null, projectEffectKey: null, details: null,
@@ -125,7 +126,7 @@ export function useChangeRequestForm({ boqItems, statusNameOf, subProjects, init
   const addItem = async (itemId) => {
     const item = boqItems.find((i) => String(i.id) === String(itemId));
     if (!item || items.some((d) => String(d.itemId) === String(itemId))) return;
-    const name = item.englishName ?? t('itemFallback', { id: item.id });
+    const name = itemName(item.englishName, item.arabicName, t('itemFallback', { id: item.id }));
     const blocked = itemBlocker(item, statusNameOf(item.statusId), tb);
     if (blocked) {
       setAdding({ itemId: null, error: `${name}: ${blocked.reason}` });

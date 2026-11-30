@@ -8,7 +8,7 @@ import { CHROME, STATUS } from '@/theme/vizPalette';
 import { ROUTES } from '@/constants/routes';
 import { TARGET_TYPE } from '@/constants/workflow';
 
-const TARGET_LABEL_KEYS = {
+export const TARGET_LABEL_KEYS = {
   [TARGET_TYPE.NONE]: 'none',
   [TARGET_TYPE.INVOICE]: 'invoice',
   [TARGET_TYPE.BOQ_ITEM]: 'boqItem',

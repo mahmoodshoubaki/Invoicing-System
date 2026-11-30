@@ -14,14 +14,17 @@ import DeleteInvoicesDialog from '@/components/invoices/DeleteInvoicesDialog';
 import MarkCollectedDialog from '@/components/invoices/collect/MarkCollectedDialog';
 import TabToolbar from './TabToolbar';
 import { CHROME, SERIES_ROLE, STATUS } from '@/theme/vizPalette';
-import { formatCurrency } from '@/utils/formatters';
+import { formatRiyal } from '@/utils/formatters';
 import { usePermission } from '@/hooks/usePermission';
 import { useToast } from '@/hooks/useToast';
 import { DELETABLE_INVOICE_STATUS_IDS, INVOICE_STATUS_ID } from '@/constants/statuses';
 import { INVOICE_PERMISSIONS } from '@/constants/invoicePermissions';
 import { allow } from '@/constants/workflowPermissions';
 import { isPartiallyCollected } from '@/lib/markCollectedForm';
+import { dateTimeExport, moneyAsExport } from '@/lib/excelExport';
+import { INVOICING_CURRENCY } from '@/constants/currencies';
 import CollectedAmountCell from '@/components/invoices/list/CollectedAmountCell';
+import { collectedExport } from '@/components/invoices/list/invoiceListColumns';
 
 const CLOSED_INVOICE_STATUS_IDS = [
   INVOICE_STATUS_ID.COLLECTED,
@@ -32,14 +35,14 @@ const CLOSED_INVOICE_STATUS_IDS = [
 const isDeletable = (invoice) => DELETABLE_INVOICE_STATUS_IDS.includes(invoice.statusId);
 
 function InvoicesTab({
-  projectCode, invoices, invoicesLoading, invoiceStatusesMap, invoiceStatusColorsMap, currency, onInvoicesChanged,
+  projectCode, invoices, invoicesLoading, invoiceStatusesMap, invoiceStatusColorsMap, onInvoicesChanged,
 }) {
   const router = useRouter();
   const t = useTranslations('invoices.tab');
+  const tTabs = useTranslations('projects.tabs');
   const format = useLocaleFormat();
   const { can } = usePermission();
   const toast = useToast();
-  const money = (v) => formatCurrency(v, currency);
   const encoded = encodeURIComponent(projectCode);
   const canDelete = can('Invoices', 'Delete');
   const canMarkCollected = allow(can, INVOICE_PERMISSIONS.MARK_COLLECTED);
@@ -93,7 +96,7 @@ function InvoicesTab({
     },
     {
       label: t('stats.totalRaised'),
-      value: money(summary.totalAmount),
+      value: formatRiyal(summary.totalAmount),
       icon: Banknote,
       accent: SERIES_ROLE.revenue,
     },
@@ -104,8 +107,7 @@ function InvoicesTab({
       accent: STATUS.warning,
       valueColor: summary.pending > 0 ? '#b07800' : undefined,
     },
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  ], [invoices.length, summary, currency, t]);
+  ], [invoices.length, summary, t]);
 
   const columns = useMemo(() => [
     ...(canDelete ? [{
@@ -139,6 +141,7 @@ function InvoicesTab({
     {
       key: 'invoiceNumber',
       label: t('columns.invoiceNumber'),
+      exportValue: (val) => val || t('pendingNumber'),
       render: (val) => (
         <span dir="auto" className="font-mono text-xs font-semibold" style={{ color: CHROME.textPrimary }}>
           {val || t('pendingNumber')}
@@ -149,9 +152,10 @@ function InvoicesTab({
       key: 'totalAmount',
       label: t('columns.amount'),
       align: 'right',
+      ...moneyAsExport(t('columns.amount'), INVOICING_CURRENCY),
       render: (val) => (
         <span className="text-sm font-semibold tabular-nums" style={{ color: CHROME.textPrimary }}>
-          {money(val)}
+          {formatRiyal(val)}
         </span>
       ),
     },
@@ -159,12 +163,14 @@ function InvoicesTab({
       key: 'collectedAmount',
       label: t('columns.collected'),
       align: 'right',
-      render: (_, row) => <CollectedAmountCell invoice={row} currency={currency} />,
+      ...collectedExport(t('columns.collected')),
+      render: (_, row) => <CollectedAmountCell invoice={row} />,
     },
     {
       key: 'statusId',
       label: t('columns.status'),
       sortable: false,
+      exportValue: (val) => invoiceStatusesMap[val],
       render: (val) => (
         <StatusBadge status={invoiceStatusesMap[val] ?? '—'} colors={invoiceStatusColorsMap[val]} />
       ),
@@ -179,6 +185,7 @@ function InvoicesTab({
     {
       key: 'submissionDate',
       label: t('columns.submitted'),
+      ...dateTimeExport,
       render: (val) => (
         <span className="text-sm" style={{ color: CHROME.textMuted }}>{format.dateTime(val) || '—'}</span>
       ),
@@ -228,8 +235,7 @@ function InvoicesTab({
         </div>
       ),
     },
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  ], [currency, invoiceStatusesMap, invoiceStatusColorsMap, can, canDelete, canMarkCollected, encoded, tickedIds, allTicked, deletableRows, toggle, toggleAll, t, format]);
+  ], [invoiceStatusesMap, invoiceStatusColorsMap, can, canDelete, canMarkCollected, encoded, tickedIds, allTicked, deletableRows, toggle, toggleAll, t, format]);
 
   const actions = (
     <div className="flex items-center gap-2">
@@ -257,12 +263,12 @@ function InvoicesTab({
         rowKey="id"
         onRowClick={(row) => router.push(`/invoices/${row.id}?projectCode=${encoded}`)}
         emptyMessage={t('empty')}
+        exportName={`${tTabs('invoices')} ${projectCode}`}
       />
 
       <InvoiceHistoryModal
         open={historyInvoiceId != null}
         invoiceId={historyInvoiceId}
-        currency={currency}
         onClose={() => setHistoryInvoiceId(null)}
       />
 

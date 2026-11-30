@@ -6,6 +6,7 @@ import Table from '@/components/common/Table';
 import LookupBadge from '@/components/ui/LookupBadge';
 import { CHROME } from '@/theme/vizPalette';
 import { formatDateTime } from '@/utils/formatters';
+import { dateTimeExport } from '@/lib/excelExport';
 import { ROUTES } from '@/constants/routes';
 
 /**
@@ -13,11 +14,13 @@ import { ROUTES } from '@/constants/routes';
  */
 export default function ResentAsTable({ copies, statuses }) {
   const router = useRouter();
+  const statusLabel = (statusKey, copy) => copy.status || statuses.byKey[statusKey]?.value || null;
 
   const columns = [
     {
       key: 'recipientName',
       label: 'Sent to',
+      exportValue: (name, copy) => name || copy.recipientEmail || null,
       render: (name, copy) => (
         <span className="text-xs" style={{ color: CHROME.textPrimary }}>
           {name || copy.recipientEmail || '—'}
@@ -27,16 +30,17 @@ export default function ResentAsTable({ copies, statuses }) {
         </span>
       ),
     },
+    { key: 'recipientEmail', label: 'Email', exportOnly: true },
     { key: 'line', label: 'Line', render: (line) => <span className="text-xs">{line || '—'}</span> },
     {
       key: 'statusKey',
       label: 'Status',
-      render: (statusKey, copy) => {
-        const status = statuses.byKey[statusKey];
-        return <LookupBadge label={copy.status || status?.value || '—'} colorHex={status?.colorHex} size="sm" />;
-      },
+      exportValue: statusLabel,
+      render: (statusKey, copy) => (
+        <LookupBadge label={statusLabel(statusKey, copy) ?? '—'} colorHex={statuses.byKey[statusKey]?.colorHex} size="sm" />
+      ),
     },
-    { key: 'createdOn', label: 'When', render: (on) => <span className="text-xs">{on ? formatDateTime(on) : '—'}</span> },
+    { key: 'createdOn', label: 'When', ...dateTimeExport, render: (on) => <span className="text-xs">{on ? formatDateTime(on) : '—'}</span> },
     { key: 'createdByName', label: 'By', render: (by) => <span className="text-xs">{by ?? '—'}</span> },
   ];
 
@@ -49,6 +53,7 @@ export default function ResentAsTable({ copies, statuses }) {
       sortable={false}
       resizable={false}
       compact
+      exportName="Resent as"
     />
   );
 }

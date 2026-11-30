@@ -1,4 +1,5 @@
 import { createWaitingTask } from '@/models/waitingTask';
+import { amountOf, textOrNull } from '@/models/money';
 
 /**
  * @typedef {Object} BOQItem
@@ -28,7 +29,7 @@ import { createWaitingTask } from '@/models/waitingTask';
  */
 export function createBOQItem(raw) {
   const quantity = raw.quantity ?? 0;
-  const unitCost = raw.unitCost ?? 0;
+  const unitCost = amountOf(raw.unitCost) ?? 0;
 
   return {
     id:                    raw.id,
@@ -90,7 +91,7 @@ export function createBoqAttachmentsFormData(boqId, files) {
  */
 export function createBOQItemHistoryEntry(raw) {
   const quantity = raw.quantity ?? 0;
-  const unitCost = raw.unitCost ?? 0;
+  const unitCost = amountOf(raw.unitCost) ?? 0;
 
   return {
     id:                    raw.id,
@@ -119,7 +120,7 @@ export function createBOQItemHistoryEntry(raw) {
  */
 export function createInvoiceableBOQItem(raw) {
   const quantity = raw.quantity ?? 0;
-  const unitCost = raw.unitCost ?? 0;
+  const unitCost = amountOf(raw.unitCost) ?? 0;
 
   return {
     id:                raw.id,
@@ -130,7 +131,7 @@ export function createInvoiceableBOQItem(raw) {
     committedQuantity: raw.committedQuantity ?? 0,
     availableQuantity: raw.availableQuantity ?? quantity,
     unitCost,
-    totalCost:         raw.totalCost ?? quantity * unitCost,
+    totalCost:         amountOf(raw.totalCost) ?? quantity * unitCost,
     billingFrequencyId: raw.billingFrequencyId ?? null,
     trackerCycleNumber:   raw.trackerCycleNumber   ?? null,
     trackerCycleStatusId: raw.trackerCycleStatusId ?? null,
@@ -181,7 +182,7 @@ export function createBOQItemPayload(form, boq, cycles = []) {
   return {
     BoqId:                 boq?.id          ?? '00000000-0000-0000-0000-000000000000',
     ProjectCode:           boq?.projectCode ?? null,
-    EnglishName:           form.englishName,
+    EnglishName:           textOrNull(form.englishName),
     ArabicName:            form.arabicName,
     Quantity:              Number(form.quantity),
     UnitCost:              Number(form.unitCost),
@@ -206,7 +207,7 @@ export function updateBOQItemPayload(id, data, cycles = []) {
   return {
     ID:                    id,
     BoqId:                 data.boqId ?? null,
-    EnglishName:           data.englishName,
+    EnglishName:           textOrNull(data.englishName),
     ArabicName:            data.arabicName,
     Quantity:              Number(data.quantity),
     UnitCost:              Number(data.unitCost),

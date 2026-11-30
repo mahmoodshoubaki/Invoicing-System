@@ -40,7 +40,7 @@ function AuditContent() {
     <div>
       <PageHeader
         title="Audit"
-        subtitle="Who changed what — in notifications and in workflow — and every request to send, including who got nothing and why."
+        subtitle="Who changed what — in notifications and in workflow — and every request to send, including who wasn't notified and why."
       />
       {views.length > 1 && (
         <div className="mb-3">

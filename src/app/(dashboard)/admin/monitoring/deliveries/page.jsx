@@ -7,12 +7,16 @@ import { Archive, Bell, ChevronDown, ChevronRight, Inbox, Mail, RefreshCw, Rotat
 import PageHeader from '@/components/common/PageHeader';
 import Card from '@/components/common/Card';
 import Button from '@/components/common/Button';
+import TableExportButton from '@/components/common/TableExportButton';
 import Pager from '@/components/ui/Pager';
 import Skeleton from '@/components/ui/Skeleton';
 import ErrorNote from '@/components/ui/ErrorNote';
 import LookupBadge from '@/components/ui/LookupBadge';
 import DeliveryStats from '@/components/notifications/admin/DeliveryStats';
 import TestBadge from '@/components/notifications/admin/TestBadge';
+import {
+  deliveryExportColumns, fetchAllDeliveries, seenText, triesText,
+} from '@/components/notifications/admin/deliveryExport';
 import { controlClass } from '@/components/ui/kit';
 import { CHROME, STATUS } from '@/theme/vizPalette';
 import { formatDateTime } from '@/utils/formatters';
@@ -74,12 +78,10 @@ const DeliveryRow = memo(function DeliveryRow({ row, statuses, now, checked, onC
         )}
       </td>
       <td className="whitespace-nowrap px-2 py-2.5 text-[11px] tabular-nums" style={{ color: CHROME.textSecondary }}>
-        {row.maxRetries > 0 ? `${row.retryCount} of ${row.maxRetries}` : '—'}
+        {triesText(row) ?? '—'}
       </td>
       <td className="whitespace-nowrap px-3 py-2.5 text-[11px]" style={{ color: CHROME.textMuted }}>
-        {email
-          ? [row.openedAt && 'opened', row.clickedAt && 'clicked'].filter(Boolean).join(', ') || '—'
-          : row.readAt ? 'read' : 'unread'}
+        {seenText(row) ?? '—'}
       </td>
     </tr>
   );
@@ -210,13 +212,20 @@ function MonitorContent() {
 
   const open = useCallback((row) => router.push(ROUTES.MONITORING_DELIVERY(row.notificationId)), [router]);
   const activeFilters = Object.keys(query).length;
+  const exportColumns = useMemo(() => deliveryExportColumns(statuses.byKey), [statuses.byKey]);
+  const exportRows = useCallback(() => fetchAllDeliveries(query), [query]);
 
   return (
     <div>
       <PageHeader
         title="Notifications Delivery Monitor"
         subtitle="Every notification on every channel — live and archived — and what happened to it."
-        actions={<Button variant="outline" size="sm" icon={RefreshCw} onClick={load} loading={loading && loaded}>Refresh</Button>}
+        actions={(
+          <div className="flex items-center gap-2">
+            <TableExportButton name="Deliveries" columns={exportColumns} rows={exportRows} disabled={!loaded || data.total === 0} />
+            <Button variant="outline" size="sm" icon={RefreshCw} onClick={load} loading={loading && loaded}>Refresh</Button>
+          </div>
+        )}
       />
 
       <DeliveryStats stats={stats} statuses={statuses.byKey} onPickStatus={(key) => setFilter({ statusKey: String(key) })} />

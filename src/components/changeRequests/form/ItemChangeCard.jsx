@@ -12,10 +12,10 @@ import { DatePicker, Input, NumberInput, Select, Textarea } from '@/components/f
 import InvoicingPlanTracker from '@/components/boq/InvoicingPlanTracker';
 import { changedItemFields, itemTotal, planChanged } from '@/lib/changeRequest/itemDraft';
 import { selectBillingFrequencies } from '@/store/slices/lookupsSlice';
-import { BASE_CURRENCY } from '@/constants/currencies';
+import { INVOICING_CURRENCY } from '@/constants/currencies';
 import { CHROME, STATUS } from '@/theme/vizPalette';
 import { withAlpha } from '@/utils/color';
-import { formatCurrency } from '@/utils';
+import { formatRiyal } from '@/utils';
 
 /**
  * @param {{ draft: Object, problems: Object|null, plan: { busy?: boolean, error?: string|null }|undefined, window: { start: string, end: string }, the contract dates the request leaves onField: (itemId, key, value) => void, onCycles: (itemId, cycles) => void, onRemove: (itemId) => void, revealToken: number, ticks on each refused Submit — a folded card with a problem opens lockFields?: boolean, lockPlan?: boolean, canRemove?: boolean, }} props
@@ -24,8 +24,7 @@ function ItemChangeCard({
   draft, problems, plan, window, onField, onCycles, onRemove, revealToken = 0,
   lockFields = false, lockPlan = false, canRemove = true,
 }) {
-  const currency = BASE_CURRENCY;
-  const displayCurrency = useSelector((s) => s.ui.currency);
+  const currency = INVOICING_CURRENCY;
   const tc = useTranslations('common');
   const t = useTranslations('changeRequests.item');
   const format = useLocaleFormat();
@@ -109,7 +108,6 @@ function ItemChangeCard({
             <Input
               label={t('englishDescription')}
               dir="ltr"
-              required
               value={v.englishName}
               onChange={set("englishName")}
               disabled={lockFields}
@@ -140,10 +138,10 @@ function ItemChangeCard({
             />
             {lockFields ? (
               <Input
-                label={t('unitCostIn', { currency: displayCurrency })}
+                label={t('unitCostIn', { currency })}
                 readOnly
-                value={formatCurrency(Number(v.unitCost) || 0, displayCurrency)}
-                hint={was("unitCost", formatCurrency(Number(o.unitCost) || 0, displayCurrency))}
+                value={formatRiyal(Number(v.unitCost) || 0)}
+                hint={was("unitCost", formatRiyal(Number(o.unitCost) || 0))}
                 error={errors.unitCost}
                 className="cursor-not-allowed bg-gray-50"
               />
@@ -155,19 +153,19 @@ function ItemChangeCard({
                 onChange={set("unitCost")}
                 hint={
                   changed.has("unitCost")
-                    ? <>{was("unitCost", formatCurrency(Number(o.unitCost) || 0, currency))}<br />{tc('amountsInUsd')}</>
-                    : tc('amountsInUsd')
+                    ? <>{was("unitCost", formatRiyal(Number(o.unitCost) || 0))}<br />{tc('amountsInSar')}</>
+                    : tc('amountsInSar')
                 }
                 error={errors.unitCost}
               />
             )}
             <Input
-              label={t('totalCost') + " (" + displayCurrency + ")"}
+              label={t('totalCost') + " (" + currency + ")"}
               readOnly
-              value={formatCurrency(itemTotal(v), displayCurrency)}
+              value={formatRiyal(itemTotal(v))}
               hint={
                 itemTotal(v) !== itemTotal(o)
-                  ? t('was', { value: formatCurrency(itemTotal(o), displayCurrency) })
+                  ? t('was', { value: formatRiyal(itemTotal(o)) })
                   : t('totalHint')
               }
               className="cursor-not-allowed bg-gray-50"

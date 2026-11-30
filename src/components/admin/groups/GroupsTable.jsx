@@ -9,6 +9,8 @@ import { CHROME } from '@/theme/vizPalette';
 
 const SHOWN_MEMBERS = 3;
 
+const memberNames = (members) => members.map((m) => `${m.displayName}${m.isActive ? '' : ' (inactive)'}`).join(', ');
+
 function Members({ members }) {
   if (members.length === 0) return <span className="text-xs" style={{ color: CHROME.textMuted }}>No members</span>;
   const shown = members.slice(0, SHOWN_MEMBERS);
@@ -43,10 +45,13 @@ export default function GroupsTable({ groups, isLoading, canManage, onEdit, onDe
         </div>
       ),
     },
+    { key: 'description', label: 'Description', exportOnly: true },
+    { key: 'memberCount', label: 'Member count', exportOnly: true, exportValue: (_, row) => row.members.length },
     {
       key: 'members',
       label: 'Members',
       sortable: false,
+      exportValue: memberNames,
       render: (val) => (
         <div className="flex flex-col gap-0.5">
           <span className="text-xs font-semibold tabular-nums" style={{ color: CHROME.textPrimary }}>{val.length}</span>
@@ -73,6 +78,7 @@ export default function GroupsTable({ groups, isLoading, canManage, onEdit, onDe
       data={groups}
       isLoading={isLoading}
       emptyMessage="No groups yet."
+      exportName="Groups"
     />
   );
 }

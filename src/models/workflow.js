@@ -29,6 +29,9 @@ export {
   mapApiDomain,
   createApproveApiDomainPayload,
   createSetApiDomainEnabledPayload,
+  mapApiDomainUsage,
+  mapApiDomainRefusal,
+  createDeleteApiDomainPayload,
 } from '@/models/workflow/settings';
 export { createFilterGroup, createFilterCondition, isEmptyFilterGroup } from '@/models/workflow/conditions';
 export { createStep, createParallelBranch, createOutcome } from '@/models/workflow/steps';

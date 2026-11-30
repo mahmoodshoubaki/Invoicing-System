@@ -3,6 +3,7 @@ export { cn } from './cn';
 export {
   formatCurrency,
   formatCurrencyAs,
+  formatRiyal,
   convertFromBase,
   formatDate,
   formatDateTime,

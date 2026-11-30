@@ -1,15 +1,17 @@
 'use client';
 
-import { useState } from 'react';
-import { useSelector } from 'react-redux';
+import { useMemo, useState } from 'react';
 import {
   Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
 import { Table2, AreaChart as AreaIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import ChartTooltip from './ChartTooltip';
+import TableExportButton from '@/components/common/TableExportButton';
+import { moneyAsExport } from '@/lib/excelExport';
+import { INVOICING_CURRENCY } from '@/constants/currencies';
 import { CHROME, SERIES_ROLE } from '@/theme/vizPalette';
-import { convertFromBase, formatCurrency } from '@/utils/formatters';
+import { convertFromBase, formatCurrencyAs } from '@/utils/formatters';
 import { useLocaleFormat } from '@/hooks/useLocaleFormat';
 
 const SERIES_KEYS = [
@@ -28,9 +30,17 @@ export default function RevenueAreaChart({ data = [] }) {
   const t = useTranslations('dashboard.trend');
   const { rtl } = useLocaleFormat();
   const SERIES = SERIES_KEYS.map((s) => ({ ...s, name: t(s.key) }));
-  const currency = useSelector((s) => s.ui.currency);
   const [view, setView] = useState('chart');
-  const money = (v) => formatCurrency(v, currency);
+  // Revenue arrives in USD; invoiced and collected are already in SAR.
+  const rows = useMemo(
+    () => data.map((row) => ({ ...row, revenue: convertFromBase(row.revenue, INVOICING_CURRENCY) })),
+    [data]
+  );
+  const money = (v) => formatCurrencyAs(v, INVOICING_CURRENCY);
+  const exportColumns = [
+    { key: 'month', label: t('month') },
+    ...SERIES.map((s) => ({ key: s.key, label: s.name, ...moneyAsExport(s.name, INVOICING_CURRENCY) })),
+  ];
 
   return (
     <div>
@@ -51,30 +61,33 @@ export default function RevenueAreaChart({ data = [] }) {
           ))}
         </ul>
 
-        <div className="flex items-center gap-0.5 rounded-lg bg-[#f4f3f1] p-0.5">
-          {[
-            { id: 'chart', label: t('chart'), icon: AreaIcon },
-            { id: 'table', label: t('table'), icon: Table2 },
-          ].map((opt) => (
-            <button
-              key={opt.id}
-              type="button"
-              onClick={() => setView(opt.id)}
-              aria-pressed={view === opt.id}
-              className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                view === opt.id ? 'bg-white text-[#3c3c3a] shadow-sm' : 'text-[#898781] hover:text-[#52514e]'
-              }`}
-            >
-              <opt.icon size={12} />
-              {opt.label}
-            </button>
-          ))}
+        <div className="flex items-center gap-2">
+          <TableExportButton name={t('title')} columns={exportColumns} rows={rows} disabled={rows.length === 0} />
+          <div className="flex items-center gap-0.5 rounded-lg bg-[#f4f3f1] p-0.5">
+            {[
+              { id: 'chart', label: t('chart'), icon: AreaIcon },
+              { id: 'table', label: t('table'), icon: Table2 },
+            ].map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setView(opt.id)}
+                aria-pressed={view === opt.id}
+                className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                  view === opt.id ? 'bg-white text-[#3c3c3a] shadow-sm' : 'text-[#898781] hover:text-[#52514e]'
+                }`}
+              >
+                <opt.icon size={12} />
+                {opt.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
       {view === 'chart' ? (
         <ResponsiveContainer width="100%" height={300}>
-          <AreaChart data={data} margin={{ top: 6, right: rtl ? 4 : 12, left: rtl ? 12 : 4, bottom: 0 }}>
+          <AreaChart data={rows} margin={{ top: 6, right: rtl ? 4 : 12, left: rtl ? 12 : 4, bottom: 0 }}>
             <defs>
               {SERIES.map((s) => (
                 <linearGradient key={s.key} id={`fill-${s.key}`} x1="0" y1="0" x2="0" y2="1">
@@ -94,7 +107,7 @@ export default function RevenueAreaChart({ data = [] }) {
               dy={8}
             />
             <YAxis
-              tickFormatter={(v) => compact(convertFromBase(v, currency))}
+              tickFormatter={(v) => compact(v)}
               orientation={rtl ? 'right' : 'left'}
               tick={{ fontSize: 11, fill: CHROME.textMuted }}
               axisLine={false}
@@ -142,7 +155,7 @@ export default function RevenueAreaChart({ data = [] }) {
               </tr>
             </thead>
             <tbody>
-              {data.map((row) => (
+              {rows.map((row) => (
                 <tr key={row.month} className="border-t border-[#efeeec]">
                   <td className="px-4 py-2.5 font-medium" style={{ color: CHROME.textPrimary }}>
                     {row.month}

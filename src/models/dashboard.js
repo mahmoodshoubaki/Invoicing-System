@@ -1,4 +1,9 @@
-const num = (value) => (value == null ? null : Number(value));
+import { amountOf } from '@/models/money';
+
+const num = (value) => {
+  const plain = amountOf(value);
+  return plain == null ? null : Number(plain);
+};
 
 export function mapFinancialSummary(raw) {
   return {

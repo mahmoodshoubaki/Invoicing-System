@@ -9,7 +9,8 @@ import Reveal, { revealItem } from '@/components/motion/Reveal';
 import InfoRow from './InfoRow';
 import { CHROME, SERIES, STATUS } from '@/theme/vizPalette';
 import { useLocaleFormat } from '@/hooks/useLocaleFormat';
-import { formatCurrency } from '@/utils/formatters';
+import { formatCurrency, formatCurrencyAs } from '@/utils/formatters';
+import { INVOICING_CURRENCY } from '@/constants/currencies';
 
 const ltr = (chunks) => <span dir="ltr">{chunks}</span>;
 
@@ -48,6 +49,7 @@ function OverviewTab({ project, projectCode, subProjects, totals, currency }) {
   const format = useLocaleFormat();
   const contract = subProjects.find((p) => p.isMainProject) ?? subProjects[0];
   const money = (v) => formatCurrency(v, currency);
+  const riyal = (v) => formatCurrencyAs(v, INVOICING_CURRENCY);
   const progress = contractProgress(contract?.contractStartDate, contract?.contractFinishDate);
 
   const revenueMix = [
@@ -134,7 +136,7 @@ function OverviewTab({ project, projectCode, subProjects, totals, currency }) {
                   {t('overview.cashPosition')}
                 </span>
                 <span className="text-xs tabular-nums" style={{ color: CHROME.textMuted }}>
-                  {t.rich('overview.invoicedAmount', { value: money(invoiced), amount: ltr })}
+                  {t.rich('overview.invoicedAmount', { value: riyal(invoiced), amount: ltr })}
                 </span>
               </div>
               <div className="flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-[#f1f0ee]">
@@ -156,7 +158,7 @@ function OverviewTab({ project, projectCode, subProjects, totals, currency }) {
                     <span className="h-2 w-2 rounded-xs" style={{ backgroundColor: seg.color }} aria-hidden="true" />
                     <span style={{ color: CHROME.textSecondary }}>{seg.label}</span>
                     <span className="font-semibold tabular-nums" style={{ color: CHROME.textPrimary }}>
-                      {money(seg.value)}
+                      {riyal(seg.value)}
                     </span>
                   </li>
                 ))}
