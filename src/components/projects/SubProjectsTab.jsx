@@ -57,20 +57,20 @@ function SubProjectsTab({ projectCode, subProjects, subProjectsLoading, currency
     },
     { key: 'projectCode', label: tx('projectCode'), exportOnly: true },
     { key: 'projectNameFocus', label: tx('focusName'), exportOnly: true },
-    {
-      key: 'contractName',
-      label: t('columns.contractName'),
-      render: (val, row) => (
-        <div className="min-w-0">
-          <p className="text-sm leading-tight" style={{ color: CHROME.textSecondary }}>{val ?? '—'}</p>
-          {row.contractNumber != null && (
-            <p className="mt-0.5 font-mono text-xs" style={{ color: CHROME.textMuted }}>
-              <span dir="ltr">#{row.contractNumber}</span>
-            </p>
-          )}
-        </div>
-      ),
-    },
+    // {
+    //   key: 'contractName',
+    //   label: t('columns.contractName'),
+    //   render: (val, row) => (
+    //     <div className="min-w-0">
+    //       <p className="text-sm leading-tight" style={{ color: CHROME.textSecondary }}>{val ?? '—'}</p>
+    //       {row.contractNumber != null && (
+    //         <p className="mt-0.5 font-mono text-xs" style={{ color: CHROME.textMuted }}>
+    //           <span dir="ltr">#{row.contractNumber}</span>
+    //         </p>
+    //       )}
+    //     </div>
+    //   ),
+    // },
     { key: 'contractNumber', label: tx('contractNumber'), exportOnly: true, ...textExport },
     { key: 'clientName', label: t('columns.client') },
     { key: 'poNumber', label: t('columns.poNumber'), ...textExport, render: (val) => (val ? <span dir="ltr">{val}</span> : '—') },
