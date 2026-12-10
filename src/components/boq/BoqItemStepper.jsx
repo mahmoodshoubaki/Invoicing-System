@@ -7,7 +7,7 @@ import WorkflowStepper from '@/components/workflow/progress/WorkflowStepper';
 import { useRecordProgress } from '@/components/workflow/progress/useRecordProgress';
 import { TARGET_TYPE } from '@/constants/workflow';
 import { BOQ_ITEM_STATUS_ID } from '@/constants/statuses';
-import { boqItemSteps } from '@/lib/boqItemProgress';
+import { awaitsInvoicingPlan, boqItemSteps } from '@/lib/boqItemProgress';
 
 /**
  * @param {{ item: Object }} props
@@ -22,7 +22,8 @@ export default function BoqItemStepper({ item }) {
     [item, progress.run, progress.history, progress.graph, tp, locale]
   );
 
-  const noRun = item.statusId !== BOQ_ITEM_STATUS_ID.DRAFT && progress.ready && !progress.run && !item.waitingOn?.length;
+  const beforeWorkflow = item.statusId === BOQ_ITEM_STATUS_ID.DRAFT || awaitsInvoicingPlan(item);
+  const noRun = !beforeWorkflow && progress.ready && !progress.run && !item.waitingOn?.length;
 
   return (
     <WorkflowStepper

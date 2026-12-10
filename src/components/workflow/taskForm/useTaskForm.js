@@ -17,12 +17,19 @@ const MANY_RECORDS = 'WF-056';
 
 const NO_FIELDS = [];
 
-const PLAN_ANCHORS = ['billingFrequencyId', 'expectedInvoicingDate'];
+const PLAN_DATE_ANCHORS = ['expectedInvoicingDate', 'baselineInvoicingDate'];
+const PLAN_ANCHORS = ['billingFrequencyId', ...PLAN_DATE_ANCHORS];
+
+function planAnchorDate(next, changed, context) {
+  if (PLAN_DATE_ANCHORS.includes(changed) && next[changed]) return next[changed];
+  return next.expectedInvoicingDate || next.baselineInvoicingDate
+    || context.expectedInvoicingDate || context.baselineInvoicingDate;
+}
 
 /**
  * @param {Object} task
  * @param {(result: { task: Object, button: Object, instance: Object }) => void} onCompleted
- * @param {{ boqItemId, contractStartDate, contractFinishDate, expectedInvoicingDate, billingFrequencyId }|null} [context]
+ * @param {{ boqItemId, contractStartDate, contractFinishDate, baselineInvoicingDate, expectedInvoicingDate, billingFrequencyId }|null} [context]
  */
 export function useTaskForm(task, onCompleted, context = null) {
   const t = useTranslations('tasks.errors');
@@ -45,9 +52,9 @@ export function useTaskForm(task, onCompleted, context = null) {
   const requestRef = useRef(null);
   const planField = fields.find((f) => f.typeKey === INVOICING_PLAN_TYPE) ?? null;
 
-  const rebuildPlan = useCallback(async (next) => {
+  const rebuildPlan = useCallback(async (next, changed) => {
     if (!planField || !context?.boqItemId) return;
-    const anchorDate = next.expectedInvoicingDate || context.expectedInvoicingDate;
+    const anchorDate = planAnchorDate(next, changed, context);
     const billingFrequencyId = next.billingFrequencyId || context.billingFrequencyId;
     if (!anchorDate || !billingFrequencyId || !context.contractStartDate || !context.contractFinishDate) return;
 
@@ -73,7 +80,7 @@ export function useTaskForm(task, onCompleted, context = null) {
 
   const setValue = useCallback((name, value) => {
     setValues((prev) => ({ ...prev, [name]: typeof value === 'function' ? value(prev[name]) : value }));
-    if (PLAN_ANCHORS.includes(name)) rebuildPlan({ ...values, [name]: value });
+    if (PLAN_ANCHORS.includes(name)) rebuildPlan({ ...values, [name]: value }, name);
     // An edit answers that box's complaint; the others stand until the next press.
     setFieldErrors((prev) => {
       if (!prev[name]) return prev;

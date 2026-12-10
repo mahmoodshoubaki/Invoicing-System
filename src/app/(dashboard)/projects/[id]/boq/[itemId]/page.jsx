@@ -6,7 +6,7 @@ import { decodeRouteParam } from '@/lib/routeParam';
 import { useDispatch, useSelector } from 'react-redux';
 import Link from 'next/link';
 import { MotionConfig } from 'motion/react';
-import { CalendarRange, ChevronLeft, FileText, History, PencilLine } from 'lucide-react';
+import { CalendarPlus, CalendarRange, ChevronLeft, FileText, History, PencilLine } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import SubPageHeader from '@/components/common/SubPageHeader';
@@ -23,6 +23,7 @@ import BoqItemTaskPanel from '@/components/boq/BoqItemTaskPanel';
 import { formatCurrencyAs } from '@/utils';
 import { INVOICING_CURRENCY } from '@/constants/currencies';
 import { itemName } from '@/lib/itemName';
+import { planAction } from '@/lib/boqPlan';
 import { useLocaleFormat } from '@/hooks/useLocaleFormat';
 import { useLookupLabel } from '@/hooks/useLookupLabel';
 import { usePermission } from '@/hooks/usePermission';
@@ -51,6 +52,7 @@ export default function ViewBOQItemPage() {
   const tn = useTranslations('nav');
   const th = useTranslations('projects');
   const tf = useTranslations('files');
+  const tpl = useTranslations('boqPlan.actions');
   const format = useLocaleFormat();
   const frequencyLabel = useLookupLabel('billingFrequency');
   const { id: rawId, itemId } = useParams();
@@ -72,6 +74,7 @@ export default function ViewBOQItemPage() {
   const boqStatusColorsMap = useSelector(selectBoqItemStatusColorsMap);
 
   const [cycles, setCycles] = useState([]);
+  const [cyclesLoaded, setCyclesLoaded] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
 
   const item = boqItems.find((i) => String(i.id) === String(itemId));
@@ -85,7 +88,11 @@ export default function ViewBOQItemPage() {
   useEffect(() => {
     let cancelled = false;
     dispatch(fetchTrackerCycles(itemId)).unwrap()
-      .then((result) => { if (!cancelled) setCycles(result); })
+      .then((result) => {
+        if (cancelled) return;
+        setCycles(result);
+        setCyclesLoaded(true);
+      })
       .catch((err) => { if (!cancelled) toast.error(t('toasts.loadPlanFailed'), err ?? tf('pleaseTryAgain')); });
     return () => {
       cancelled = true;
@@ -98,6 +105,9 @@ export default function ViewBOQItemPage() {
   const contractFinishDate = subProjects[0]?.contractFinishDate ?? null;
 
   const boqHref = ROUTES.PROJECT_BOQ(encodeURIComponent(projectCode));
+  const plan = item && can('Boqs', 'Update') ? planAction(item) : null;
+  const planHref = item ? ROUTES.PROJECT_BOQ_PLAN(encodeURIComponent(projectCode), item.id) : null;
+  const noPlan = cyclesLoaded && !trackerCyclesLoading && cycles.length === 0;
 
   const reloadAfterTask = () => {
     dispatch(fetchBOQByProjectCode(projectCode));
@@ -148,6 +158,13 @@ export default function ViewBOQItemPage() {
             <Button variant="outline" size="sm" icon={History} onClick={() => setShowHistory(true)}>
               {t('actions.history')}
             </Button>
+            {plan && (
+              <Link href={planHref}>
+                <Button variant="outline" size="sm" icon={plan === 'add' ? CalendarPlus : CalendarRange}>
+                  {tpl(plan)}
+                </Button>
+              </Link>
+            )}
             {can('System', 'Administrator') && (
               <Link href={ROUTES.PROJECT_BOQ_EDIT(encodeURIComponent(projectCode), item.id)}>
                 <Button size="sm" icon={PencilLine}>{t('actions.edit')}</Button>
@@ -200,17 +217,28 @@ export default function ViewBOQItemPage() {
           subtitle={t('item.planSubtitle')}
           icon={CalendarRange}
         >
-          <InvoicingPlanTracker
-            cycles={cycles}
-            onChange={setCycles}
-            minDate={contractStartDate}
-            maxDate={contractFinishDate}
-            loading={trackerCyclesLoading}
-            ready={cycles.length > 0}
-            disabled
-            anchorDateLabel={t('item.anchorExpected')}
-            exportName={[t('item.planTitle'), itemName(item.englishName, item.arabicName, '')].filter(Boolean).join(' ')}
-          />
+          {noPlan ? (
+            <div className="flex flex-col items-center gap-3 py-8 text-center">
+              <p className="text-sm text-gray-500">{t('item.noPlan')}</p>
+              {plan === 'add' && (
+                <Link href={planHref}>
+                  <Button size="sm" icon={CalendarPlus}>{tpl('add')}</Button>
+                </Link>
+              )}
+            </div>
+          ) : (
+            <InvoicingPlanTracker
+              cycles={cycles}
+              onChange={setCycles}
+              minDate={contractStartDate}
+              maxDate={contractFinishDate}
+              loading={trackerCyclesLoading}
+              ready={cycles.length > 0}
+              disabled
+              anchorDateLabel={t('item.anchorExpected')}
+              exportName={[t('item.planTitle'), itemName(item.englishName, item.arabicName, '')].filter(Boolean).join(' ')}
+            />
+          )}
         </FormSection>
 
         <BoqItemTaskPanel

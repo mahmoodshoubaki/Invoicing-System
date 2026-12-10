@@ -144,16 +144,21 @@ export function createInvoiceableBOQItem(raw) {
  */
 export function createBOQItemForm() {
   return {
-    englishName:           '',
-    arabicName:            '',
-    quantity:              '',
-    unitCost:              '',
-    totalCost:             '',
-    expectedInvoicingDate: '',
-    baselineInvoicingDate: '',
-    billingFrequencyId:    '',
-    notes:                 '',
+    englishName: '',
+    arabicName:  '',
+    quantity:    '',
+    unitCost:    '',
+    totalCost:   '',
+    notes:       '',
   };
+}
+
+/**
+ * @param {{ baselineInvoicingDate?: string|null, billingFrequencyId?: number|null }} item
+ * @returns {boolean} true once a plan has been saved for the item
+ */
+export function hasInvoicingPlan(item) {
+  return Boolean(item?.baselineInvoicingDate) && item?.billingFrequencyId != null;
 }
 
 /**
@@ -175,64 +180,63 @@ export function createTrackerCycle(raw) {
 /**
  * @param {Object} form
  * @param {Object} boq
- * @param {Array} cycles
  * @returns {Object}
  */
-export function createBOQItemPayload(form, boq, cycles = []) {
+export function createBOQItemPayload(form, boq) {
   return {
-    BoqId:                 boq?.id          ?? '00000000-0000-0000-0000-000000000000',
-    ProjectCode:           boq?.projectCode ?? null,
-    EnglishName:           textOrNull(form.englishName),
-    ArabicName:            form.arabicName,
-    Quantity:              Number(form.quantity),
-    UnitCost:              Number(form.unitCost),
-    ExpectedInvoicingDate: form.expectedInvoicingDate || null,
-    BaselineInvoicingDate: form.baselineInvoicingDate || null,
-    BillingFrequencyId:    Number(form.billingFrequencyId),
-    Notes:                 form.notes || null,
-    StatusId:              1,
-    ContractStartDate:     form.contractStartDate  || null,
-    ContractFinishDate:    form.contractFinishDate || null,
-    TrackerCycles:         createTrackerCyclesPayload(cycles),
+    BoqId:       boq?.id          ?? '00000000-0000-0000-0000-000000000000',
+    ProjectCode: boq?.projectCode ?? null,
+    EnglishName: textOrNull(form.englishName),
+    ArabicName:  form.arabicName,
+    Quantity:    Number(form.quantity),
+    UnitCost:    Number(form.unitCost),
+    Notes:       form.notes || null,
   };
 }
 
 /**
  * @param {number} id
  * @param {Object} data
- * @param {Array} cycles
  * @returns {Object}
  */
-export function updateBOQItemPayload(id, data, cycles = []) {
+export function updateBOQItemPayload(id, data) {
   return {
-    ID:                    id,
-    BoqId:                 data.boqId ?? null,
-    EnglishName:           textOrNull(data.englishName),
-    ArabicName:            data.arabicName,
-    Quantity:              Number(data.quantity),
-    UnitCost:              Number(data.unitCost),
-    ExpectedInvoicingDate: data.expectedInvoicingDate || null,
-    BaselineInvoicingDate: data.baselineInvoicingDate || null,
-    BillingFrequencyId:    Number(data.billingFrequencyId),
-    Notes:                 data.notes || null,
-    StatusId:              data.statusId,
-    ContractStartDate:     data.contractStartDate  || null,
-    ContractFinishDate:    data.contractFinishDate || null,
-    TrackerCycles:         createTrackerCyclesPayload(cycles),
+    ID:          id,
+    BoqId:       data.boqId ?? null,
+    EnglishName: textOrNull(data.englishName),
+    ArabicName:  data.arabicName,
+    Quantity:    Number(data.quantity),
+    UnitCost:    Number(data.unitCost),
+    Notes:       data.notes || null,
   };
 }
 
 /**
  * @param {Array} cycles
- * @returns {Array}
+ * @returns {Array} the cycles not yet invoiced; a saved cycle keeps its id, a new one sends null
  */
 export function createTrackerCyclesPayload(cycles = []) {
   return cycles
     .filter((c) => !c.isCommitted)
     .map((c) => ({
-      Id:          c.id ?? null,
-      CycleNumber: c.cycleNumber,
-      TotalCycles: c.totalCycles,
-      PlannedDate: c.plannedDate,
+      id:          c.id ?? null,
+      cycleNumber: c.cycleNumber,
+      totalCycles: c.totalCycles,
+      plannedDate: c.plannedDate ? String(c.plannedDate).slice(0, 10) : null,
     }));
+}
+
+/**
+ * @param {number|string} boqItemId
+ * @param {{ baselineInvoicingDate: string, billingFrequencyId: number|string }} values
+ * @param {Array} cycles
+ * @returns {Object} the whole plan; a field left out is cleared by the backend
+ */
+export function createInvoicingPlanPayload(boqItemId, values, cycles = []) {
+  return {
+    boqItemId:             Number(boqItemId),
+    baselineInvoicingDate: values.baselineInvoicingDate || null,
+    billingFrequencyId:    values.billingFrequencyId ? Number(values.billingFrequencyId) : null,
+    trackerCycles:         createTrackerCyclesPayload(cycles),
+  };
 }

@@ -19,9 +19,10 @@ export default function BoqItemTaskPanel({ item, contractStartDate, contractFini
     boqItemId: item.id,
     contractStartDate,
     contractFinishDate,
+    baselineInvoicingDate: item.baselineInvoicingDate ?? null,
     expectedInvoicingDate: item.expectedInvoicingDate ?? null,
     billingFrequencyId: item.billingFrequencyId ?? null,
-  }), [item.id, item.expectedInvoicingDate, item.billingFrequencyId, contractStartDate, contractFinishDate]);
+  }), [item.id, item.baselineInvoicingDate, item.expectedInvoicingDate, item.billingFrequencyId, contractStartDate, contractFinishDate]);
 
   return <RecordTaskPanel instanceIds={runIds} context={context} onAnswered={onAnswered} />;
 }

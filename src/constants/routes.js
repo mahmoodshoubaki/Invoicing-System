@@ -14,6 +14,7 @@ export const ROUTES = {
   PROJECT_BOQ_NEW: (id) => `/projects/${id}/boq/new`,
   PROJECT_BOQ_ITEM: (id, itemId) => `/projects/${id}/boq/${itemId}`,
   PROJECT_BOQ_EDIT: (id, itemId) => `/projects/${id}/boq/${itemId}/edit`,
+  PROJECT_BOQ_PLAN: (id, itemId) => `/projects/${id}/boq/${itemId}/plan`,
 
   PROJECT_CHANGE_REQUESTS: (id) => `/projects/${id}?tab=change-requests`,
   PROJECT_CHANGE_REQUEST_NEW: (id) => `/projects/${id}/change-requests/new`,
@@ -80,6 +81,7 @@ export const ROUTE_PATTERNS = {
   PROJECT_BOQ_NEW: '/projects/[id]/boq/new',
   PROJECT_BOQ_ITEM: '/projects/[id]/boq/[itemId]',
   PROJECT_BOQ_EDIT: '/projects/[id]/boq/[itemId]/edit',
+  PROJECT_BOQ_PLAN: '/projects/[id]/boq/[itemId]/plan',
   PROJECT_CHANGE_REQUEST_NEW: '/projects/[id]/change-requests/new',
   PROJECT_CHANGE_REQUEST: '/projects/[id]/change-requests/[crId]',
   PROJECT_CHANGE_REQUEST_EDIT: '/projects/[id]/change-requests/[crId]/edit',

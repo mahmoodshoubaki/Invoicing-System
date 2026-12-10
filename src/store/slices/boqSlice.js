@@ -24,9 +24,9 @@ export const fetchBOQById = createAsyncThunk(
 
 export const addBOQItem = createAsyncThunk(
   'boq/addBOQItem',
-  async ({ form, boq, cycles }, { rejectWithValue }) => {
+  async ({ form, boq }, { rejectWithValue }) => {
     try {
-      return await boqRepository.createBOQItem(form, boq, cycles);
+      return await boqRepository.createBOQItem(form, boq);
     } catch (err) {
       return rejectWithValue(err.message || 'Failed to create BOQ item.');
     }
@@ -35,9 +35,9 @@ export const addBOQItem = createAsyncThunk(
 
 export const updateBOQItem = createAsyncThunk(
   'boq/updateBOQItem',
-  async ({ id, data, cycles }, { rejectWithValue }) => {
+  async ({ id, data }, { rejectWithValue }) => {
     try {
-      return await boqRepository.updateBOQItem(id, data, cycles);
+      return await boqRepository.updateBOQItem(id, data);
     } catch (err) {
       return rejectWithValue(err.message || 'Failed to update BOQ item.');
     }

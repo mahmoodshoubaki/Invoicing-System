@@ -4,7 +4,7 @@ import { createApiClient } from '@/lib/apiClient';
 import { fetchAllPages } from '@/lib/fetchAllPages';
 import {
   createBOQ, createBOQItem, createBOQItemHistoryEntry, createTrackerCycle,
-  createBOQItemPayload, updateBOQItemPayload, createBoqAttachmentsFormData,
+  createBOQItemPayload, updateBOQItemPayload, createInvoicingPlanPayload, createBoqAttachmentsFormData,
 } from '@/models/boq';
 
 const api = createApiClient('/api/Boqs');
@@ -58,8 +58,8 @@ export const boqRepository = {
     return { ...item };
   },
 
-  async createBOQItem(form, boq, cycles = []) {
-    const response = await api.post('/InsertBoqItem', createBOQItemPayload(form, boq, cycles));
+  async createBOQItem(form, boq) {
+    const response = await api.post('/InsertBoqItem', createBOQItemPayload(form, boq));
     return createBOQItem(response);
   },
 
@@ -68,8 +68,17 @@ export const boqRepository = {
    * @param {object} data
    * @returns {Promise<{ isUpdated: boolean }>}
    */
-  async updateBOQItem(id, data, cycles = []) {
-    return await api.post('/UpdateBoqItem', updateBOQItemPayload(id, data, cycles));
+  async updateBOQItem(id, data) {
+    return await api.post('/UpdateBoqItem', updateBOQItemPayload(id, data));
+  },
+
+  /**
+   * @param {number|string} boqItemId
+   * @param {{ baselineInvoicingDate: string, billingFrequencyId: number|string }} values
+   * @param {object[]} cycles
+   */
+  async setInvoicingPlan(boqItemId, values, cycles) {
+    return await api.post('/SetBoqItemInvoicingPlan', createInvoicingPlanPayload(boqItemId, values, cycles));
   },
 
   /**

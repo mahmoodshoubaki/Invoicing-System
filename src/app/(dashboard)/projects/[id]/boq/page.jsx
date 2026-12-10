@@ -7,7 +7,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import Link from 'next/link';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import {
-  Banknote, CheckCircle, ChevronLeft, Edit2, Eye, FileDiff, History, LayoutList, Plus, Trash2, X,
+  Banknote, CalendarPlus, CalendarRange, CheckCircle, ChevronLeft, Edit2, Eye, FileDiff, History, LayoutList, Plus,
+  Trash2, X,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
@@ -38,6 +39,7 @@ import {
   fetchMainProjectDetails, fetchSubProjectsSummary, selectMainProjectDetails, selectMainDetailsLoading, selectSubProjects,
 } from '@/store/slices/projectsSlice';
 import { hasMainProject } from '@/lib/changeRequest/projectDraft';
+import { planAction } from '@/lib/boqPlan';
 import {
   selectBillingFrequenciesMap, selectBoqItemStatusesMap, selectBoqItemStatusColorsMap,
 } from '@/store/slices/lookupsSlice';
@@ -52,6 +54,7 @@ export default function ProjectBOQPage() {
   const tp = useTranslations('workflowProgress');
   const tf = useTranslations('files');
   const tx = useTranslations('table.export');
+  const tpl = useTranslations('boqPlan.actions');
   const locale = useLocale();
   const format = useLocaleFormat();
   const frequencyLabel = useLookupLabel('billingFrequency');
@@ -269,30 +272,45 @@ export default function ProjectBOQPage() {
       label: '',
       sortable: false,
       resizable: false,
-      render: (_, row) => (
-        <div className="flex items-center justify-end gap-0.5" onClick={(e) => e.stopPropagation()}>
-          <Link href={ROUTES.PROJECT_BOQ_ITEM(encoded, row.id)}>
-            <Button variant="ghost" size="xs" icon={Eye} title={t('actions.view')} />
-          </Link>
-          <Button variant="ghost" size="xs" icon={History} onClick={() => setHistoryItemId(row.id)} title={t('actions.history')} />
-          {canEditItem && (
-            <Link href={`/projects/${encoded}/boq/${row.id}/edit`}>
-              <Button variant="ghost" size="xs" icon={Edit2} title={t('actions.edit')} />
+      render: (_, row) => {
+        const plan = canUpdate ? planAction(row) : null;
+        return (
+          <div className="flex items-center justify-end gap-0.5" onClick={(e) => e.stopPropagation()}>
+            <Link href={ROUTES.PROJECT_BOQ_ITEM(encoded, row.id)}>
+              <Button variant="ghost" size="xs" icon={Eye} title={t('actions.view')} />
             </Link>
-          )}
-          {canDelete && (
-            <Button
-              variant="ghost" size="xs" icon={Trash2}
-              className="text-red-500 hover:bg-red-50"
-              onClick={() => { setDeletingId(row.id); setDeleteModal(true); }}
-              title={t('actions.delete')}
-            />
-          )}
-        </div>
-      ),
+            <Button variant="ghost" size="xs" icon={History} onClick={() => setHistoryItemId(row.id)} title={t('actions.history')} />
+            {plan && (
+              <Link href={ROUTES.PROJECT_BOQ_PLAN(encoded, row.id)}>
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  icon={plan === 'add' ? CalendarPlus : CalendarRange}
+                  className={plan === 'add' ? 'text-amber-600 hover:bg-amber-50' : undefined}
+                  title={tpl(plan)}
+                  aria-label={tpl(plan)}
+                />
+              </Link>
+            )}
+            {canEditItem && (
+              <Link href={`/projects/${encoded}/boq/${row.id}/edit`}>
+                <Button variant="ghost" size="xs" icon={Edit2} title={t('actions.edit')} />
+              </Link>
+            )}
+            {canDelete && (
+              <Button
+                variant="ghost" size="xs" icon={Trash2}
+                className="text-red-500 hover:bg-red-50"
+                onClick={() => { setDeletingId(row.id); setDeleteModal(true); }}
+                title={t('actions.delete')}
+              />
+            )}
+          </div>
+        );
+      },
     },
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  ], [selected, boqItems.length, currency, boqStatusesMap, boqStatusColorsMap, billingFrequenciesMap, canEditItem, canDelete, encoded, t, tp, tx, locale, format, frequencyLabel]);
+  ], [selected, boqItems.length, currency, boqStatusesMap, boqStatusColorsMap, billingFrequenciesMap, canEditItem, canUpdate, canDelete, encoded, t, tp, tx, tpl, locale, format, frequencyLabel]);
 
   if (projectLoading || boqLoading) {
     return (
