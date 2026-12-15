@@ -1,12 +1,3 @@
-export const BOQ_STATUS = {
-  DRAFT: 'Draft',
-  PENDING_VERIFICATION: 'Pending Verification',
-  APPROVED: 'Approved',
-  PENDING_REQUEST: 'Pending Request',
-  INVOICED: 'Invoiced',
-  DELAYED: 'Delayed',
-};
-
 export const INVOICE_STATUS_ID = {
   INVOICED: 1,
   IN_PROGRESS: 2,

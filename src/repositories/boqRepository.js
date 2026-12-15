@@ -1,5 +1,3 @@
-import { BOQ_STATUS } from '@/constants/statuses';
-import { VAT_RATE } from '@/constants/appConfig';
 import { createApiClient } from '@/lib/apiClient';
 import { fetchAllPages } from '@/lib/fetchAllPages';
 import {
@@ -8,14 +6,6 @@ import {
 } from '@/models/boq';
 
 const api = createApiClient('/api/Boqs');
-
-let boqItems = [];
-
-const delay = (ms = 300) => new Promise((resolve) => setTimeout(resolve, ms));
-
-function generateId() {
-  return `boq-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-}
 
 function isNotFound(err) {
   return err.status === 404;
@@ -45,17 +35,6 @@ export const boqRepository = {
       if (isNotFound(err)) return null;
       throw err;
     }
-  },
-
-  /**
-   * @param {string} id
-   * @returns {Promise<object>}
-   */
-  async getBOQItem(id) {
-    await delay(200);
-    const item = boqItems.find((i) => i.id === id);
-    if (!item) throw new Error(`BOQ item not found: ${id}`);
-    return { ...item };
   },
 
   async createBOQItem(form, boq) {
@@ -123,15 +102,6 @@ export const boqRepository = {
     }
   },
 
-  /**
-   * @param {object} params
-   * @param {string} params.anchorDate
-   * @param {number|string} params.billingFrequencyId
-   * @param {string} params.contractStartDate
-   * @param {string} params.contractFinishDate
-   * @param {string} [params.boqItemId]
-   * @returns {Promise<object[]>}
-   */
   /** @returns {Promise<string[]>} */
   async addBoqAttachments(boqId, files) {
     const data = await api.post('/AddBoqAttachments', createBoqAttachmentsFormData(boqId, files));
@@ -147,6 +117,15 @@ export const boqRepository = {
     return await api.download('/DownloadBoqAttachment', { boqId, contentId }, fallbackFileName);
   },
 
+  /**
+   * @param {object} params
+   * @param {string} params.anchorDate
+   * @param {number|string} params.billingFrequencyId
+   * @param {string} params.contractStartDate
+   * @param {string} params.contractFinishDate
+   * @param {string} [params.boqItemId]
+   * @returns {Promise<object[]>}
+   */
   async previewInvoicingPlan({ anchorDate, billingFrequencyId, contractStartDate, contractFinishDate, boqItemId }) {
     const query = {
       AnchorDate:          anchorDate,
@@ -166,71 +145,5 @@ export const boqRepository = {
   async getTrackerCycles(boqItemId) {
     const data = await api.get('/GetTrackerCycles', { BoqItemId: boqItemId });
     return (data ?? []).map(createTrackerCycle);
-  },
-
-  /**
-   * @param {string} id
-   * @returns {Promise<object>}
-   */
-  async approveBOQItem(id) {
-    await delay(350);
-
-    const idx = boqItems.findIndex((i) => i.id === id);
-    if (idx === -1) throw new Error(`BOQ item not found: ${id}`);
-
-    const item = boqItems[idx];
-    if (item.status === BOQ_STATUS.INVOICED) {
-      throw new Error('Cannot approve a BOQ item that is already invoiced.');
-    }
-
-    boqItems[idx] = {
-      ...item,
-      status: BOQ_STATUS.APPROVED,
-      updatedAt: new Date().toISOString(),
-    };
-
-    return { ...boqItems[idx] };
-  },
-
-  /**
-   * @param {string} projectId
-   * @param {object[]} items
-   * @returns {Promise<object[]>}
-   */
-  async bulkCreateBOQ(projectId, items) {
-    await delay(600);
-
-    const now = new Date().toISOString();
-    const created = items.map((data) => {
-      const quantity = Number(data.quantity) || 0;
-      const unitCost = Number(data.unitCost) || 0;
-      const totalCost = data.totalCost ?? quantity * unitCost;
-      const vatSAR = data.vatSAR ?? totalCost * VAT_RATE;
-
-      const newItem = {
-        ...data,
-        id: generateId(),
-        projectId,
-        totalCost,
-        vatSAR,
-        invoicedQuantity: 0,
-        status: BOQ_STATUS.DRAFT,
-        createdAt: now,
-        updatedAt: now,
-      };
-
-      boqItems.push(newItem);
-      return { ...newItem };
-    });
-
-    return created;
-  },
-
-  /**
-   * @returns {Promise<object[]>}
-   */
-  async getAllBOQ() {
-    await delay(300);
-    return boqItems.map((i) => ({ ...i }));
   },
 };

@@ -91,17 +91,6 @@ export const fetchTrackerCycles = createAsyncThunk(
   }
 );
 
-export const approveBOQItem = createAsyncThunk(
-  'boq/approveBOQItem',
-  async (id, { rejectWithValue }) => {
-    try {
-      return await boqRepository.approveBOQItem(id);
-    } catch (err) {
-      return rejectWithValue(err.message || 'Failed to approve BOQ item.');
-    }
-  }
-);
-
 const initialState = {
   currentBOQ: null,
   isLoading: false,
@@ -277,23 +266,6 @@ const boqSlice = createSlice({
       .addCase(fetchTrackerCycles.rejected, (state, action) => {
         state.trackerCycles.isLoading = false;
         state.trackerCycles.error = action.payload;
-      });
-
-    builder
-      .addCase(approveBOQItem.pending, (state) => {
-        state.isLoading = true;
-        state.error = null;
-      })
-      .addCase(approveBOQItem.fulfilled, (state, action) => {
-        state.isLoading = false;
-        const idx = state.items.findIndex((item) => item.id === action.payload.id);
-        if (idx !== -1) {
-          state.items[idx] = action.payload;
-        }
-      })
-      .addCase(approveBOQItem.rejected, (state, action) => {
-        state.isLoading = false;
-        state.error = action.payload;
       });
   },
 });
